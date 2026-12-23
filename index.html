@@ -1,95 +1,26 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Purple Gold | PG Token</title>
-<meta name="description" content="Discover Purple Gold, a digital token on the TRON ecosystem.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100b1c"><meta name="description" content="Purple Gold (PG) — a TRC-20 digital token with a gold-price reference index.">
+<title>Purple Gold | Digital Gold Reference Token</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#100b19;color:#fff;line-height:1.7}
-header{padding:22px 8%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #39264c}
-.logo{font-size:23px;font-weight:bold;color:#e9bd64}
-nav a{color:#eee;text-decoration:none;margin-left:22px;font-size:14px}
-.hero{text-align:center;padding:100px 20px 90px;background:radial-gradient(circle at center,#40205e,#100b19 70%)}
-.coin{width:125px;height:125px;border-radius:50%;margin:0 auto 25px;background:linear-gradient(145deg,#8b55bd,#35164f);border:5px solid #e8bd62;display:grid;place-items:center;box-shadow:0 0 35px #8b55bd66}
-.coin span{font-size:45px;font-weight:bold;color:#f4d68e}
-h1{font-size:48px;color:#f0cb79;margin-bottom:12px}
-.hero p{max-width:650px;margin:0 auto 28px;color:#ddd}
-.button{display:inline-block;background:#d9ad55;color:#1b1022;padding:12px 27px;border-radius:5px;text-decoration:none;font-weight:bold}
-section{padding:65px 8%;text-align:center}
-h2{font-size:30px;color:#e9c16e;margin-bottom:20px}
-.description{max-width:760px;margin:auto;color:#ccc}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;margin-top:35px}
-.card{background:#21162d;border:1px solid #49345b;padding:25px;border-radius:12px}
-.card h3{color:#e9c16e;margin-bottom:10px}
-.card strong{font-size:25px}
-.note{color:#bdb2c8;font-size:13px;margin-top:18px}
-.sale{background:#1b1225}
-.stage{background:#261a32;padding:20px;border-radius:9px;border:1px solid #58416b}
-.stage h3{color:#e9c16e}
-footer{padding:30px;text-align:center;border-top:1px solid #39264c;color:#aaa;font-size:13px}
-a:hover{opacity:.8}
-@media(max-width:600px){header{flex-direction:column;gap:12px}nav a{margin:0 7px}h1{font-size:36px}.hero{padding-top:65px}}
+:root{--bg:#0d0915;--panel:#171020;--panel2:#21152c;--gold:#e7c477;--gold2:#f8e4ae;--purple:#8e58c7;--muted:#b7aebe;--white:#fbf8ff;--line:#3a2a46;--max:1160px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% 5%,#35204c 0,transparent 35%),radial-gradient(ellipse at 10% 45%,#21132f 0,transparent 32%),var(--bg);color:var(--white);font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.6}a{color:inherit;text-decoration:none}.wrap{width:min(var(--max),calc(100% - 44px));margin:auto}.nav{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:2px}.mark{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--gold);background:linear-gradient(145deg,#39204f,#100b1c);box-shadow:0 0 25px #c79a4a30;color:var(--gold2);font-weight:900;font-size:17px}.links{display:flex;gap:26px;color:#d4cbdc;font-size:13px}.links a:hover{color:var(--gold2)}.navcta,.btn{border:1px solid var(--gold);padding:10px 17px;border-radius:7px;color:var(--gold2);font-size:13px;font-weight:700;letter-spacing:.3px}.hero{padding:94px 0 78px;display:grid;grid-template-columns:1.15fr .85fr;gap:45px;align-items:center}.eyebrow{color:var(--gold);font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:700}.hero h1{font-size:clamp(43px,6vw,76px);line-height:1.04;letter-spacing:-2px;margin:18px 0}.hero h1 span{color:var(--gold2)}.lead{max-width:620px;color:#c9c0d0;font-size:17px}.actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:30px}.btn.primary{background:linear-gradient(110deg,#b88b43,#f0d99c);color:#1b1120;border:0}.hero-note{font-size:11px;color:#988ca2;margin-top:18px}.coin-area{display:grid;place-items:center;min-height:350px;position:relative}.coin-glow{position:absolute;width:310px;height:310px;border-radius:50%;background:#a66be52a;filter:blur(55px)}.coin{width:min(300px,75vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#543477,#241333 52%,#100b18 75%);border:7px double #d6b66e;box-shadow:0 0 0 9px #8d6a3826,0 25px 70px #000b,inset 0 0 35px #d5ad5630;position:relative}.coin:before{content:"";position:absolute;inset:15px;border:1px solid #d6b66e99;border-radius:50%}.coin-inner{text-align:center;color:var(--gold2)}.coin-inner strong{display:block;font-size:76px;line-height:1;letter-spacing:-5px}.coin-inner small{letter-spacing:4px;font-size:11px}.coin-inner em{display:block;font-style:normal;font-size:9px;letter-spacing:3px;margin-top:12px;color:#d6bd89}.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:12px;background:#171020bb;overflow:hidden}.stat{padding:22px;text-align:center;border-right:1px solid var(--line)}.stat:last-child{border:0}.stat b{display:block;color:var(--gold2);font-size:23px}.stat span{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}.section{padding:88px 0}.section-head{text-align:center;max-width:700px;margin:0 auto 42px}.section-head h2{font-size:34px;margin:8px 0 10px}.section-head p{color:var(--muted);margin:0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}.panel{background:linear-gradient(145deg,#21152c,#130d1d);border:1px solid var(--line);border-radius:13px;padding:27px}.panel h3{margin:0 0 10px;color:var(--gold2)}.panel p{color:var(--muted);margin:0}.token-table{width:100%;border-collapse:collapse;background:#171020;border:1px solid var(--line);border-radius:12px;overflow:hidden}.token-table th,.token-table td{padding:16px 18px;text-align:left;border-bottom:1px solid var(--line)}.token-table th{color:var(--gold2);font-size:12px;letter-spacing:1px;text-transform:uppercase;background:#24172f}.token-table td{color:#e6deeb;font-size:14px}.token-table tr:last-child td{border:0;font-weight:800;color:var(--gold2)}.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stage{background:linear-gradient(160deg,#281936,#15101d);border:1px solid var(--line);border-radius:12px;padding:22px}.stage small{color:var(--gold);letter-spacing:2px}.stage h3{font-size:28px;margin:8px 0 0}.stage p{color:var(--muted);font-size:13px;margin:5px 0}.discount{display:inline-block;margin-top:14px;padding:5px 10px;border:1px solid #8e6d3e;border-radius:30px;color:var(--gold2);font-size:12px}.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.timeline .panel{position:relative}.timeline .num{color:var(--gold);font-size:12px;letter-spacing:2px}.notice{border:1px solid #80663e;background:#211a1d;border-radius:12px;padding:22px;color:#e5d7b8;font-size:13px}.footer{border-top:1px solid var(--line);padding:35px 0;color:#9e93a8;font-size:12px}.footerrow{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.muted{color:var(--muted)}
+@media(max-width:800px){.links{display:none}.hero{grid-template-columns:1fr;padding:65px 0 45px;text-align:center}.lead{margin:auto}.actions{justify-content:center}.coin-area{min-height:290px}.stats{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}.grid2{grid-template-columns:1fr}.stages{grid-template-columns:1fr 1fr}.timeline{grid-template-columns:1fr}.section{padding:65px 0}.section-head h2{font-size:29px}}
+@media(max-width:460px){.wrap{width:min(var(--max),calc(100% - 28px))}.navcta{padding:8px 11px}.stages{grid-template-columns:1fr}.token-table th,.token-table td{padding:12px 9px;font-size:12px}.hero h1{font-size:45px}}
 </style>
 </head>
 <body>
-<header>
-<div class="logo">PURPLE GOLD</div>
-<nav>
-<a href="#about">About</a>
-<a href="#token">Tokenomics</a>
-<a href="#sale">Presale</a>
-<a href="#disclosure">Disclaimer</a>
-</nav>
-</header>
-
+<header class="wrap nav"><a class="brand" href="#home"><span class="mark">PG</span><span>PURPLE GOLD</span></a><nav class="links"><a href="#about">About</a><a href="#tokenomics">Tokenomics</a><a href="#sale">Sale</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a></nav><a class="navcta" href="#sale">BUY PG · SOON</a></header>
 <main>
-<div class="hero">
-<div class="coin"><span>PG</span></div>
-<h1>PURPLE GOLD</h1>
-<p>A new digital token inspired by the value of gold, built for the TRON ecosystem.</p>
-<a class="button" href="#token">Explore PG</a>
-</div>
-
-<section id="about">
-<h2>About Purple Gold</h2>
-<p class="description">Purple Gold (PG) is a digital token designed to use the market price of gold as a reference indicator. PG is not backed by physical gold and does not provide ownership of, or redemption rights to, gold.</p>
-</section>
-
-<section id="token">
-<h2>Tokenomics</h2>
-<p class="description">The proposed token model and allocation of Purple Gold.</p>
-<div class="cards">
-<div class="card"><h3>Total Supply</h3><strong>500M</strong><p>PG tokens</p></div>
-<div class="card"><h3>Network</h3><strong>TRON</strong><p>TRC-20 standard</p></div>
-<div class="card"><h3>Decimals</h3><strong>3</strong><p>Token precision</p></div>
-<div class="card"><h3>Gold Reference</h3><strong>0.01 g</strong><p>Per PG token</p></div>
-</div>
-</section>
-
-<section id="sale" class="sale">
-<h2>Token Sale</h2>
-<p class="description">The proposed sale structure is being prepared. Purchases are not available yet.</p>
-<div class="cards">
-<div class="stage"><h3>Stage 1</h3><strong>2M PG</strong><p>20% discount</p></div>
-<div class="stage"><h3>Stage 2</h3><strong>23M PG</strong><p>15% discount</p></div>
-<div class="stage"><h3>Stage 3</h3><strong>50M PG</strong><p>10% discount</p></div>
-<div class="stage"><h3>Stage 4</h3><strong>100M PG</strong><p>5% discount</p></div>
-</div>
-<p class="note">Presale is not live. No payment should be sent to any address.</p>
-</section>
-
-<section id="disclosure">
-<h2>Important Information</h2>
-<p class="description">PG is a digital asset with a gold-price reference indicator only. It is not physical gold, is not gold-backed, and does not guarantee returns or maintain a fixed market value. The market price may differ from the reference price. Token sale functionality will only be enabled after deployment, testing and required reviews.</p>
-</section>
+<section class="wrap hero" id="home"><div><div class="eyebrow">A New Digital Asset Concept</div><h1>Gold reference.<br><span>Digital freedom.</span></h1><p class="lead">Purple Gold (PG) is a TRC-20 digital token designed around a transparent reference index linked to the market price of gold. A digital concept with clearly defined tokenomics.</p><div class="actions"><a class="btn primary" href="#tokenomics">Explore Tokenomics</a><a class="btn" href="#about">Discover PG</a></div><div class="hero-note">The gold reference is an index only — PG is not backed by physical gold and carries no gold redemption right.</div></div><div class="coin-area"><div class="coin-glow"></div><div class="coin"><div class="coin-inner"><strong>PG</strong><small>PURPLE GOLD</small><em>TRON · TRC-20</em></div></div></div></section>
+<section class="wrap"><div class="stats"><div class="stat"><b>1B</b><span>Total supply</span></div><div class="stat"><b>TRC-20</b><span>Network</span></div><div class="stat"><b>0.001</b><span>Smallest unit</span></div><div class="stat"><b>0.01 g</b><span>Gold reference / PG</span></div></div></section>
+<section class="section" id="about"><div class="wrap"><div class="section-head"><div class="eyebrow">About Purple Gold</div><h2>A reference, not a promise</h2><p>PG uses a gold-price reference for informational price calculations. The reference does not represent ownership of gold, a claim on reserves, or a right to redeem tokens for metal.</p></div><div class="grid2"><article class="panel"><h3>Gold-price reference</h3><p>One PG is referenced to the market value of 0.01 gram of fine gold (999.9 purity). The reference value is calculated from the XAU/USD ounce price using 31.1034768 grams per troy ounce.</p></article><article class="panel"><h3>Transparent parameters</h3><p>Network, supply, allocation and sale-stage parameters are published here. Any future reference-price update process should disclose its source, timestamp and transaction record.</p></article></div></div></section>
+<section class="section" id="tokenomics"><div class="wrap"><div class="section-head"><div class="eyebrow">Tokenomics</div><h2>One billion PG. Defined allocation.</h2><p>Fixed planned supply: 1,000,000,000 PG · 3 decimal places.</p></div><table class="token-table"><thead><tr><th>Allocation</th><th>Amount</th><th>Share</th></tr></thead><tbody><tr><td>Initial sale</td><td>20,000,000 PG</td><td>2%</td></tr><tr><td>Future sales</td><td>330,000,000 PG</td><td>33%</td></tr><tr><td>Liquidity</td><td>100,000,000 PG</td><td>10%</td></tr><tr><td>Founder allocation</td><td>200,000,000 PG</td><td>20%</td></tr><tr><td>Development &amp; rewards</td><td>100,000,000 PG</td><td>10%</td></tr><tr><td>Marketing</td><td>50,000,000 PG</td><td>5%</td></tr><tr><td>Strategic reserve</td><td>200,000,000 PG</td><td>20%</td></tr><tr><td>Total supply</td><td>1,000,000,000 PG</td><td>100%</td></tr></tbody></table><p class="muted" style="font-size:12px;margin-top:14px">Founder allocation plan: 100,000,000 PG initially unlocked and 100,000,000 PG subject to a 12-month lock, to be implemented through a verifiable on-chain mechanism.</p></div></section>
+<section class="section" id="sale"><div class="wrap"><div class="section-head"><div class="eyebrow">Planned distribution</div><h2>Four sale stages</h2><p>Each stage is planned to begin after the previous stage is completed. Sale is not active yet.</p></div><div class="stages"><article class="stage"><small>STAGE 01</small><h3>20M PG</h3><p>Initial allocation</p><span class="discount">20% discount</span></article><article class="stage"><small>STAGE 02</small><h3>30M PG</h3><p>Second allocation</p><span class="discount">15% discount</span></article><article class="stage"><small>STAGE 03</small><h3>100M PG</h3><p>Third allocation</p><span class="discount">10% discount</span></article><article class="stage"><small>STAGE 04</small><h3>200M PG</h3><p>Final planned stage</p><span class="discount">5% discount</span></article></div><div class="notice" style="margin-top:22px"><strong>Sale status: Coming soon.</strong> Do not send USDT or other assets to any address based on this page. Purchase functionality will only be enabled after the official sale contract is deployed, tested and its address is published here.</div></div></section>
+<section class="section" id="roadmap"><div class="wrap"><div class="section-head"><div class="eyebrow">Roadmap</div><h2>Build with transparency</h2><p>Indicative project phases; dates and completion status will be published when confirmed.</p></div><div class="timeline"><article class="panel"><div class="num">PHASE 01</div><h3>Foundation</h3><p>Finalize token economics, documentation, brand identity and legal review.</p></article><article class="panel"><div class="num">PHASE 02</div><h3>Development</h3><p>Develop and test token and sale contracts, publish contract details and security information.</p></article><article class="panel"><div class="num">PHASE 03</div><h3>Launch preparation</h3><p>Publish verified project information, prepare liquidity planning and announce any launch only after readiness checks.</p></article></div></div></section>
+<section class="section" id="faq"><div class="wrap"><div class="section-head"><div class="eyebrow">Important information</div><h2>Frequently asked questions</h2></div><div class="grid2"><article class="panel"><h3>Is PG backed by physical gold?</h3><p>No. PG is not backed by physical gold, does not represent allocated gold and does not provide a right to redeem gold.</p></article><article class="panel"><h3>Does the gold reference guarantee PG's market price?</h3><p>No. It is an informational reference only. The market price may differ and depends on supply, demand, liquidity and market conditions.</p></article><article class="panel"><h3>Which network is planned?</h3><p>TRON, using the TRC-20 token standard. The official contract address will be published after deployment and verification.</p></article><article class="panel"><h3>Can I buy PG now?</h3><p>Not yet. The sale interface is not active. Never transfer funds until the official contract and purchase process are publicly verified.</p></article></div></div></section>
 </main>
-
-<footer>
-<p>© 2026 Purple Gold. All rights reserved.</p>
-<p>Official website – Under development</p>
-</footer>
-</body>
-</html>
+<footer class="footer"><div class="wrap footerrow"><div><strong style="color:var(--gold2);letter-spacing:2px">PURPLE GOLD · PG</strong><div>Digital token concept on TRON</div></div><div>© Purple Gold Project. All rights reserved.</div></div><div class="wrap" style="margin-top:18px;max-width:1160px">Risk notice: Digital assets involve substantial risk. This website is informational and is not an offer, investment advice, or a guarantee of value. The gold-price reference does not create a claim to physical gold.</div></footer>
+</body></html>
