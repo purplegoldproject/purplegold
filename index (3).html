@@ -17,7 +17,24 @@ section{padding:84px 0}.section-head{max-width:690px;margin-bottom:38px}.section
 .roadmap{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.road{border-top:2px solid var(--gold2);padding:18px 5px}.road small{color:var(--gold);letter-spacing:.1em}.road h3{font-size:16px}.road p{font-size:12px;color:var(--muted)}.faq{max-width:850px}.faq details{border-bottom:1px solid var(--line);padding:18px 0}.faq summary{cursor:pointer;font-weight:700}.faq details p{color:var(--muted);font-size:13px;max-width:760px}.disclaimer{background:#1b1423;border:1px solid var(--line);padding:22px;border-radius:12px;color:#b9aec8;font-size:12px}.disclaimer strong{color:var(--gold)}footer{border-top:1px solid var(--line);padding:35px 0 45px;color:#9f93aa;font-size:11px}.foot{display:flex;justify-content:space-between;gap:25px;flex-wrap:wrap}.footlinks{display:flex;gap:18px;flex-wrap:wrap}.foot a:hover{color:var(--gold)}
 @media(max-width:850px){.links{display:none;position:absolute;top:78px;left:0;right:0;background:#130d1d;padding:20px;flex-direction:column;border-bottom:1px solid var(--line)}.links.open{display:flex}.menu{display:block}.navbuy{display:none}.hero-grid,.impact-grid{grid-template-columns:1fr;gap:42px}.hero{padding-top:65px}.hero-art{order:-1}.bigcoin{width:230px}.bigcoin-inner .sig{font-size:76px}.trustgrid{grid-template-columns:repeat(2,1fr)}.trustitem:nth-child(2){border-right:0}.trustitem:nth-child(-n+2){border-bottom:1px solid var(--line)}.cards{grid-template-columns:1fr 1fr}.stages{grid-template-columns:1fr 1fr}.sale-top{align-items:start;flex-direction:column}.allocation{grid-template-columns:1fr}.donut{grid-row:1}.roadmap{grid-template-columns:1fr 1fr}}
 @media(max-width:540px){.wrap{width:min(100% - 30px,1160px)}section{padding:62px 0}.hero h1{font-size:45px}.lead{font-size:15px}.cards,.stages,.indexbox,.roadmap{grid-template-columns:1fr}.buybox{align-items:flex-start;flex-direction:column}.buybox .btn{width:100%}.trustitem{padding:17px 8px}.trustitem b{font-size:22px}}
-</style>
+.navbuy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px;
+    margin-left: 8px;
+    border-radius: 8px;
+    background: #d6b45a;
+    color: #17121f;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.navbuy:disabled {
+    opacity: 0.8;
+    cursor: not-allowed;
+}</style>
 </head>
 <body>
 <div class="topline"></div>
