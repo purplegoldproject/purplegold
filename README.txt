@@ -1,16 +1,18 @@
-PURPLE GOLD WEBSITE UPDATE
+Purple Gold website redesign
+=============================
 
 Files:
-- index.html: redesigned responsive English homepage.
+- index.html: responsive single-page website.
 
-To publish on the existing GitHub Pages site:
-1. Open https://github.com/purplegoldproject/purplegold
-2. Open the repository root and choose Add file > Upload files.
-3. Upload index.html from this package and choose Commit changes.
-4. GitHub Pages should publish the updated page at https://purplegoldproject.github.io/purplegold/ after a short delay.
+Publishing:
+1. Open the GitHub repository: purplegoldproject/purplegold
+2. Open the existing index.html and choose Edit this file, OR use Add file > Upload files.
+3. Replace the existing root-level index.html with this index.html.
+4. Commit to the main branch.
+5. Wait for GitHub Pages to publish, then refresh the live site.
 
 Important:
-- This is a static informational website. The Buy PG button is a navigation link only; no wallet connection or payment function is active.
-- The site clearly states that PG has no physical gold backing or gold redemption right.
-- Supply and allocations are updated to 1,000,000,000 PG.
-- The logo mark is a temporary typographic PG emblem, not a claim to be the previously selected palm-tree coin artwork. Replace it with the approved logo image once that exact image is identified.
+- This is a presentation website only. It does not contain a token contract, live gold-price feed, wallet connection, or purchase function.
+- The PG coin mark is a temporary typographic monogram, not the previously approved palm-tree coin artwork.
+- Tokenomics shown: 1,000,000,000 PG total; planned sale capacity 350,000,000 PG.
+- PG is not backed by physical gold and is not redeemable for gold.
