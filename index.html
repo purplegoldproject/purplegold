@@ -63,4 +63,63 @@ section{padding:84px 0}.section-head{max-width:690px;margin-bottom:38px}.section
 </main>
 <footer><div class="wrap foot"><div><div class="brand"><div class="coin"><span>PG</span></div><span>PURPLE GOLD</span></div><p>Digital value. Real-world progress.</p><p>© <span id="year"></span> Purple Gold Project. All rights reserved.</p></div><div class="footlinks"><a href="#about">About</a><a href="#token">Tokenomics</a><a href="#sale">Token Sale</a><a href="#impact">Impact</a><a href="#faq">FAQ</a><a href="whitepaper.html">Whitepaper</a><a href="reports.html">Project Reports</a></div></div></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear();document.querySelectorAll('#navlinks a').forEach(a=>a.addEventListener('click',()=>document.getElementById('navlinks').classList.remove('open')));</script>
+<script src="https://cdn.jsdelivr.net/npm/tronweb@5.3.2/dist/TronWeb.js"></script>
+
+<script>
+(async function () {
+  const oracleAddress = "TWkd2UFR6GXwtUEB7iLboZuoUfi5adQZdo";
+
+  const abi = [
+    {
+      "constant": true,
+      "inputs": [],
+      "name": "goldPricePerGramE6",
+      "outputs": [{"name": "", "type": "uint256"}],
+      "type": "function"
+    },
+    {
+      "constant": true,
+      "inputs": [],
+      "name": "lastUpdated",
+      "outputs": [{"name": "", "type": "uint256"}],
+      "type": "function"
+    },
+    {
+      "constant": true,
+      "inputs": [],
+      "name": "getPGPriceE6",
+      "outputs": [{"name": "", "type": "uint256"}],
+      "type": "function"
+    }
+  ];
+
+  const status = document.getElementById("oracle-status");
+
+  try {
+    const tronWeb = new TronWeb({
+      fullHost: "https://api.shasta.trongrid.io"
+    });
+
+    const oracle = await tronWeb.contract(abi, oracleAddress);
+
+    const gold = await oracle.goldPricePerGramE6().call();
+    const pg = await oracle.getPGPriceE6().call();
+    const updated = await oracle.lastUpdated().call();
+
+    document.getElementById("gold-price").textContent =
+      "$" + (Number(gold.toString()) / 1000000).toFixed(4);
+
+    document.getElementById("pg-price").textContent =
+      "$" + (Number(pg.toString()) / 1000000).toFixed(6);
+
+    document.getElementById("price-updated").textContent =
+      new Date(Number(updated.toString()) * 1000).toISOString();
+
+    status.textContent = "Connected to Shasta price oracle";
+  } catch (error) {
+    status.textContent = "Unable to connect to price oracle";
+    console.error(error);
+  }
+})();
+</script>
 </body></html>
