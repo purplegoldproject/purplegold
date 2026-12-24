@@ -1,0 +1,130 @@
+
+name: PG Gold Price Oracle
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pg-price-oracle
+  cancel-in-progress: false
+
+jobs:
+  update-price:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install TronWeb
+        run: npm install tronweb@6.5.3
+
+      - name: Fetch and update gold price
+        env:
+          TRON_PRIVATE_KEY: ${{ secrets.TRON_PRIVATE_KEY }}
+        run: |
+          node <<'NODE'
+          const { TronWeb } = require('tronweb');
+
+          async function main() {
+            const response = await fetch(
+              'https://xaus.com/api/v1/spot?currency=USD&unit=gram&compact=1'
+            );
+
+            if (!response.ok) {
+              throw new Error('Gold price API unavailable');
+            }
+
+            const data = await response.json();
+
+            if (
+              data.stale !== false ||
+              data.data_state?.status !== 'fresh' ||
+              !data.xau?.price
+            ) {
+              throw new Error('Price is stale or invalid; keeping last valid price');
+            }
+
+            const price = String(data.xau.price);
+            if (!/^\d+(\.\d{1,6})?$/.test(price)) {
+              throw new Error('Invalid price format');
+            }
+
+            const [whole, fraction = ''] = price.split('.');
+            const priceE6 =
+              BigInt(whole) * 1000000n +
+              BigInt((fraction + '000000').slice(0, 6));
+
+            if (priceE6 <= 0n) {
+              throw new Error('Invalid gold price');
+            }
+
+            const tronWeb = new TronWeb({
+              fullHost: 'https://api.shasta.trongrid.io',
+              privateKey: process.env.TRON_PRIVATE_KEY
+            });
+
+            const contractAddress =
+              'TWkd2UFR6GXwtUEB7iLboZuoUfi5adQZdo';
+
+            const expectedOwner =
+              'TJjTGSQccfTyeNwQNxuQq72qpGmiHLfTsM';
+
+            if (tronWeb.defaultAddress.base58 !== expectedOwner) {
+              throw new Error('Unexpected wallet address');
+            }
+
+            const abi = [
+              {
+                type: 'function',
+                name: 'owner',
+                stateMutability: 'view',
+                inputs: [],
+                outputs: [{ type: 'address' }]
+              },
+              {
+                type: 'function',
+                name: 'updatePrice',
+                stateMutability: 'nonpayable',
+                inputs: [{ name: 'newPriceE6', type: 'uint256' }],
+                outputs: []
+              }
+            ];
+
+            const contract = await tronWeb.contract(
+              abi,
+              contractAddress
+            );
+
+            const owner = await contract.owner().call();
+
+            if (
+              tronWeb.address.fromHex(owner) !== expectedOwner
+            ) {
+              throw new Error('Contract owner does not match');
+            }
+
+            const tx = await contract.updatePrice(
+              priceE6.toString()
+            ).send({
+              feeLimit: 100000000,
+              shouldPollResponse: true
+            });
+
+            console.log('Price updated:', price);
+            console.log('Price E6:', priceE6.toString());
+            console.log('Transaction:', tx);
+          }
+
+          main().catch(error => {
+            console.error(error.message);
+            process.exit(1);
+          });
+          NODE
