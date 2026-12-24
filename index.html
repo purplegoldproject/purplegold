@@ -70,56 +70,59 @@ section{padding:84px 0}.section-head{max-width:690px;margin-bottom:38px}.section
 <script>
 (async function () {
   const oracleAddress = "TWkd2UFR6GXwtUEB7iLboZuoUfi5adQZdo";
-
-  const abi = [
-    {
-      "constant": true,
-      "inputs": [],
-      "name": "goldPricePerGramE6",
-      "outputs": [{"name": "", "type": "uint256"}],
-      "type": "function"
-    },
-    {
-      "constant": true,
-      "inputs": [],
-      "name": "lastUpdated",
-      "outputs": [{"name": "", "type": "uint256"}],
-      "type": "function"
-    },
-    {
-      "constant": true,
-      "inputs": [],
-      "name": "getPGPriceE6",
-      "outputs": [{"name": "", "type": "uint256"}],
-      "type": "function"
-    }
-  ];
+  const ownerAddress = "TJjTGSQccfTyeNwQNxuQq72qpGmiHLfTsM";
+  const api = "https://api.shasta.trongrid.io/wallet/triggerconstantcontract";
 
   const status = document.getElementById("oracle-status");
 
-  try {
-    const tronWeb = new TronWeb({
-      fullHost: "https://api.shasta.trongrid.io"
+  async function readValue(functionSelector) {
+    const response = await fetch(api, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        owner_address: ownerAddress,
+        contract_address: oracleAddress,
+        function_selector: functionSelector,
+        parameter: "",
+        visible: true
+      })
     });
 
-    const oracle = await tronWeb.contract(abi, oracleAddress);
+    if (!response.ok) {
+      throw new Error("HTTP error: " + response.status);
+    }
 
-    const gold = await oracle.goldPricePerGramE6().call();
-    const pg = await oracle.getPGPriceE6().call();
-    const updated = await oracle.lastUpdated().call();
+    const data = await response.json();
+
+    if (!data.result || !data.result.result || !data.constant_result?.[0]) {
+      throw new Error(data.result?.message || "Oracle read failed");
+    }
+
+    return BigInt("0x" + data.constant_result[0]);
+  }
+
+  try {
+    status.textContent = "Connecting to Shasta oracle...";
+
+    const gold = await readValue("goldPricePerGramE6()");
+    const pg = await readValue("getPGPriceE6()");
+    const updated = await readValue("lastUpdated()");
 
     document.getElementById("gold-price").textContent =
-      "$" + (Number(gold.toString()) / 1000000).toFixed(4);
+      "$" + (Number(gold) / 1000000).toFixed(4);
 
     document.getElementById("pg-price").textContent =
-      "$" + (Number(pg.toString()) / 1000000).toFixed(6);
+      "$" + (Number(pg) / 1000000).toFixed(6);
 
     document.getElementById("price-updated").textContent =
-      new Date(Number(updated.toString()) * 1000).toISOString();
+      new Date(Number(updated) * 1000).toISOString();
 
     status.textContent = "Connected to Shasta price oracle";
+
   } catch (error) {
-    status.textContent = "Unable to connect to price oracle";
+    status.textContent = "Oracle error: " + error.message;
     console.error(error);
   }
 })();
