@@ -6,9 +6,10 @@
   "decimals": 3,
   "total_supply": "1000000000",
   "contract_address": "TCa3WgyEkCwdBCsC6qrCso5w3c5km2jaME",
+  "logo": "https://raw.githubusercontent.com/purplegoldproject/purplegold/main/logo.png",
   "website": "https://purplegoldproject.github.io/purplegold/",
   "whitepaper": "https://purplegoldproject.github.io/purplegold/whitepaper.html",
-  "description": "Purple Gold (PG) is a digital token on the TRON blockchain. Its reference value is linked to 0.01 gram of pure gold. This reference is an informational benchmark only and does not represent physical gold backing, ownership, or redemption rights.",
+  "description": "Purple Gold (PG) is a digital token on the TRON blockchain. Its reference value is linked to 0.01 gram of pure gold. This reference is informational only and does not represent physical gold backing, ownership, or redemption rights.",
   "network_status": "Shasta Testnet",
   "mainnet_status": "Not deployed"
 }
