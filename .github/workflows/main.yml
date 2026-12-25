@@ -112,11 +112,11 @@ jobs:
             }
 
             const tx = await contract.updatePrice(
-              priceE6.toString()
-            ).send({
-              feeLimit: 100000000,
-              shouldPollResponse: true
-            });
+  priceE6.toString()
+).send({
+  feeLimit: 100000000,
+  shouldPollResponse: false
+});
 
             console.log('Price updated:', price);
             console.log('Price E6:', priceE6.toString());
