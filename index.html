@@ -17,6 +17,22 @@ section{padding:84px 0}.section-head{max-width:690px;margin-bottom:38px}.section
 .roadmap{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.road{border-top:2px solid var(--gold2);padding:18px 5px}.road small{color:var(--gold);letter-spacing:.1em}.road h3{font-size:16px}.road p{font-size:12px;color:var(--muted)}.faq{max-width:850px}.faq details{border-bottom:1px solid var(--line);padding:18px 0}.faq summary{cursor:pointer;font-weight:700}.faq details p{color:var(--muted);font-size:13px;max-width:760px}.disclaimer{background:#1b1423;border:1px solid var(--line);padding:22px;border-radius:12px;color:#b9aec8;font-size:12px}.disclaimer strong{color:var(--gold)}footer{border-top:1px solid var(--line);padding:35px 0 45px;color:#9f93aa;font-size:11px}.foot{display:flex;justify-content:space-between;gap:25px;flex-wrap:wrap}.footlinks{display:flex;gap:18px;flex-wrap:wrap}.foot a:hover{color:var(--gold)}
 @media(max-width:850px){.nav{height:auto;min-height:78px;flex-wrap:wrap;gap:10px;padding:12px 0}.links{display:none;position:absolute;top:78px;left:0;right:0;background:#130d1d;padding:20px;flex-direction:column;border-bottom:1px solid var(--line)}.links.open{display:flex}.menu{display:block}.nav-actions{order:3;width:100%;display:flex}.nav-actions .navbuy{display:inline-flex;flex:1;padding:10px 8px;font-size:11px}.hero-grid,.impact-grid{grid-template-columns:1fr;gap:42px}.hero{padding-top:65px}.hero-art{order:-1}.trustgrid{grid-template-columns:repeat(2,1fr)}.trustitem:nth-child(2){border-right:0}.trustitem:nth-child(-n+2){border-bottom:1px solid var(--line)}.cards{grid-template-columns:1fr 1fr}.stages{grid-template-columns:1fr 1fr}.sale-top{align-items:start;flex-direction:column}.allocation{grid-template-columns:1fr}.donut{grid-row:1}.roadmap{grid-template-columns:1fr 1fr}}
 @media(max-width:540px){.live-price .price-panel{grid-template-columns:1fr}.live-price .price-heading{align-items:flex-start;flex-direction:column}.brand-logo{width:40px;height:40px}.wrap{width:min(100% - 30px,1160px)}.brand{font-size:13px}.nav-actions .navbuy{font-size:10px;padding:9px 5px}section{padding:62px 0}.hero h1{font-size:45px}.lead{font-size:15px}.cards,.stages,.indexbox,.roadmap{grid-template-columns:1fr}.buybox{align-items:flex-start;flex-direction:column}.buybox .btn{width:100%}.trustitem{padding:17px 8px}.trustitem b{font-size:22px}}
+
+.sale-live{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.sale-live .live-card{border:1px solid var(--line);border-radius:13px;padding:20px;background:#1a1225}
+.sale-live label{display:block;color:var(--muted);font-size:12px;margin:0 0 7px}
+.sale-live input{width:100%;padding:13px 14px;border:1px solid #6b547e;border-radius:8px;background:#100b18;color:#fff;font-size:16px;outline:none}
+.sale-live input:focus{border-color:var(--gold)}
+.sale-live .btn{cursor:pointer;border:0;min-height:44px}
+.sale-live .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.sale-status{font-size:12px;color:var(--muted);margin-top:12px;min-height:22px;overflow-wrap:anywhere}
+.sale-values{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.sale-values div{background:#100b18;border:1px solid #ffffff12;border-radius:8px;padding:10px}
+.sale-values small{display:block;color:var(--muted);font-size:10px}
+.sale-values strong{display:block;color:var(--gold);font-size:15px;margin-top:3px;overflow-wrap:anywhere}
+.stage .stage-meta{font-size:11px;color:var(--muted)}
+@media(max-width:540px){.sale-live{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -24,7 +40,7 @@ section{padding:84px 0}.section-head{max-width:690px;margin-bottom:38px}.section
 <header><div class="wrap nav">
 <a class="brand" href="#home"><img class="brand-logo" src="pg-logo.png" alt="Purple Gold PG coin logo"><span>PURPLE GOLD</span></a>
 <nav class="links" id="navlinks"><a href="#about">About</a><a href="#token">Tokenomics</a><a href="#sale">Token Sale</a><a href="#impact">Impact</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a><a href="whitepaper.html">Whitepaper</a><a href="reports.html">Project Reports</a></nav>
-<div class="nav-actions"><a class="navbuy" href="#sale">Explore the Sale</a><button class="navbuy navbuy-disabled" type="button" disabled aria-disabled="true">Buy PG · Coming Soon</button></div>
+<div class="nav-actions"><a class="navbuy" href="#sale">Explore the Sale</a><a class="navbuy" href="#buy-panel">Buy PG · Testnet</a></div>
 <button class="menu" aria-label="Open menu" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
 </div></header>
 <main>
@@ -33,7 +49,23 @@ section{padding:84px 0}.section-head{max-width:690px;margin-bottom:38px}.section
 <div class="trustbar"><div class="wrap trustgrid"><div class="trustitem"><b>1B</b><span>Maximum supply</span></div><div class="trustitem"><b>TRC-20</b><span>Target network</span></div><div class="trustitem"><b>0.01 g</b><span>Initial gold reference / PG</span></div><div class="trustitem"><b>3</b><span>Decimal places</span></div></div></div>
 <section id="about"><div class="wrap"><div class="section-head"><div class="eyebrow">01 / The concept</div><h2>A digital token with a clearly defined reference.</h2><p>PG is designed around transparent token rules, published reference data and a measurable project-development framework. Its reference index is a pricing methodology—not a promise of redemption or a guaranteed market price.</p></div><div class="cards"><article class="card"><div class="num">01</div><h3>Gold reference</h3><p>One PG is initially referenced to the market value of 0.01 gram of fine gold, using a published gold-price input and calculation method.</p></article><article class="card"><div class="num">02</div><h3>Economic performance</h3><p>A separate Project-Based Economic Performance Index (PEPI) is intended to report eligible, documented net asset value attributable to the project structure.</p></article><article class="card"><div class="num">03</div><h3>Regional development</h3><p>The first-stage initiative is intended to support renewable-energy and productive projects that can strengthen local economies in underserved regions.</p></article></div></div></section>
 <section id="token" style="background:#120c1b"><div class="wrap"><div class="section-head"><div class="eyebrow">02 / Reference framework</div><h2>Two different indicators. Clear distinction.</h2><p>The original gold reference and the project performance indicator serve different purposes and must never be confused.</p></div><div class="indexbox"><div class="indexpanel"><span class="tag">Initial reference</span><h3>Gold Reference Index</h3><div class="value">0.01 g / PG</div><p>The initial reference is defined as the market value of 0.01 gram of fine gold (999.9 purity reference). It is a calculation benchmark only. It is not physical backing, custody of gold or a redemption entitlement.</p></div><div class="indexpanel"><span class="tag">Separate indicator</span><h3>Project-Based Economic Performance Index</h3><div class="value">PEPI</div><p>PEPI is proposed as a separate reporting indicator based on independently supportable net asset value genuinely attributable to the project structure, divided by the total supply of 1 billion PG.</p></div></div><div class="notice"><strong>Important:</strong> PEPI is informational. It does not grant token holders ownership, dividends, a claim on project assets or an automatic right to profits. A gold-equivalent PEPI figure is a comparison metric only; it does not change the original 0.01 g gold reference or guarantee PG's market price.</div></div></section>
-<section class="sale" id="sale"><div class="wrap"><div class="sale-top"><div class="section-head"><div class="eyebrow">03 / Token sale</div><h2>Planned sale structure</h2><p>The proposed sale is divided into four sequential stages. Each stage is intended to close when its allocation is sold; unsold tokens may roll into the next stage under the published sale rules.</p></div><span class="status">SALE NOT YET OPEN · COMING SOON</span></div><div class="stages"><article class="stage"><div class="step">Stage 01</div><h3>50,000,000 PG</h3><div class="discount">20% off</div><p>Initial sale allocation</p><p>First-stage development initiative</p><div class="bar"><i></i></div></article><article class="stage"><div class="step">Stage 02</div><h3>30,000,000 PG</h3><div class="discount">15% off</div><p>Second sale allocation</p><p>Opens after Stage 01 closes</p><div class="bar"><i></i></div></article><article class="stage"><div class="step">Stage 03</div><h3>100,000,000 PG</h3><div class="discount">10% off</div><p>Third sale allocation</p><p>Opens after Stage 02 closes</p><div class="bar"><i></i></div></article><article class="stage"><div class="step">Stage 04</div><h3>170,000,000 PG</h3><div class="discount">5% off</div><p>Final planned sale allocation</p><p>Opens after Stage 03 closes</p><div class="bar"><i></i></div></article></div><div class="buybox"><div><h3>Buy PG</h3><p>USDT on TRON (TRC-20) · Planned minimum: 10 USDT · Maximum: 20,000 USDT per wallet per stage.</p><p class="fine">The sale contract, payment automation and delivery process are not yet confirmed as deployed or audited.</p></div><span class="btn disabled" aria-disabled="true">Coming Soon</span></div><p class="fine">No live price, sold amount or progress is displayed because a verified sale contract and live data feed are not yet available. Stage prices will be calculated from the published gold reference price and the applicable stage discount when the sale system is operational.</p></div></section>
+<section class="sale" id="sale"><div class="wrap">
+<div class="sale-top"><div class="section-head"><div class="eyebrow">03 / Token sale</div><h2>Live token sale · Shasta testnet</h2><p>Connect a TronLink wallet on Shasta, enter the amount of PG, review the live quote and confirm the transactions in your wallet. Test tokens have no monetary value.</p></div><span class="status" id="sale-status-badge">CONNECT WALLET TO CHECK SALE</span></div>
+<div class="stages" id="sale-stages">
+<article class="stage"><div class="step">Stage 01</div><h3>Loading…</h3><div class="discount">—</div><p>Reading sale contract</p><div class="bar"><i></i></div></article>
+<article class="stage"><div class="step">Stage 02</div><h3>Loading…</h3><div class="discount">—</div><p>Reading sale contract</p><div class="bar"><i></i></div></article>
+<article class="stage"><div class="step">Stage 03</div><h3>Loading…</h3><div class="discount">—</div><p>Reading sale contract</p><div class="bar"><i></i></div></article>
+<article class="stage"><div class="step">Stage 04</div><h3>Loading…</h3><div class="discount">—</div><p>Reading sale contract</p><div class="bar"><i></i></div></article>
+</div>
+<div class="sale-live" id="buy-panel">
+<div class="live-card"><h3 style="margin-top:0">Buy Purple Gold</h3><label for="pg-amount">PG amount (up to 3 decimal places)</label><input id="pg-amount" type="number" min="0" step="0.001" placeholder="e.g. 100" inputmode="decimal">
+<div class="sale-values"><div><small>Estimated USDT cost</small><strong id="quote-usdt">—</strong></div><div><small>Live PG reference</small><strong id="quote-price">—</strong></div></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn secondary" id="quote-button" type="button">Get quote</button><button class="btn" id="buy-button" type="button" disabled>Connect wallet first</button></div>
+<p class="sale-status" id="sale-message" role="status" aria-live="polite">Connect TronLink to read the sale contract.</p></div>
+<div class="live-card"><h3 style="margin-top:0">Wallet &amp; contract status</h3><p style="font-size:12px;color:var(--muted)">Network: <strong style="color:var(--gold)">TRON Shasta Testnet</strong></p><p style="font-size:12px;color:var(--muted)">Sale contract</p><p style="font-size:11px;overflow-wrap:anywhere">TEAhDhXEJVPYK3GmcD9aKKs518BwCqW2nG</p><button class="btn" id="connect-button" type="button">Connect TronLink</button><p class="sale-status" id="wallet-status">Wallet not connected.</p><p class="fine">A first-time buyer may need to approve USDT spending. TronLink will ask for wallet confirmation for each required transaction. Never share your recovery phrase or private key.</p></div>
+</div>
+<p class="fine">Shasta testnet only. The site checks the connected sale contract, token addresses, oracle, pause status and live sale stages before enabling a purchase. The sale contract has not been independently security-audited.</p>
+</div></section>
 <section><div class="wrap"><div class="section-head"><div class="eyebrow">04 / Tokenomics</div><h2>One billion PG. Published allocation.</h2><p>The proposed maximum supply is fixed at 1,000,000,000 PG, with three decimal places. No additional minting is planned.</p></div><div class="allocation"><div class="alloc-list"><div class="alloc-row"><span>Initial sale</span><span>50M · 5%</span><div class="alloc-bar"><i style="width:5%"></i></div></div><div class="alloc-row"><span>Future sales</span><span>300M · 30%</span><div class="alloc-bar"><i style="width:30%"></i></div></div><div class="alloc-row"><span>Liquidity</span><span>100M · 10%</span><div class="alloc-bar"><i style="width:10%"></i></div></div><div class="alloc-row"><span>Founder allocation</span><span>200M · 20%</span><div class="alloc-bar"><i style="width:20%"></i></div></div><div class="alloc-row"><span>Development &amp; rewards</span><span>100M · 10%</span><div class="alloc-bar"><i style="width:10%"></i></div></div><div class="alloc-row"><span>Marketing</span><span>50M · 5%</span><div class="alloc-bar"><i style="width:5%"></i></div></div><div class="alloc-row"><span>Strategic reserve</span><span>200M · 20%</span><div class="alloc-bar"><i style="width:20%"></i></div></div></div><div class="donut" aria-label="Token allocation illustration"></div></div><div class="notice">The founder allocation is planned at 200 million PG: 100 million unlocked and 100 million subject to a proposed 12-month lock-up. The lock-up and all allocation controls must be implemented on-chain and publicly verifiable before they are described as active.</div></div></section>
 <section class="impact" id="impact"><div class="wrap impact-grid"><div><div class="eyebrow">05 / First-stage initiative</div><h2>Investing in opportunity where it matters.</h2><p>The project intends to allocate net proceeds from the first sale stage, after disclosed direct costs, applicable taxes and necessary operating expenses, toward investment and support for productive initiatives in underserved regions.</p><div class="impact-list"><div><span class="check">✦</span> Solar power and renewable-energy projects</div><div><span class="check">✦</span> Local manufacturing and productive businesses</div><div><span class="check">✦</span> Employment, skills and local economic capacity</div><div><span class="check">✦</span> Public reporting on allocation, locations and progress</div></div></div><div class="impact-visual"><div><div class="sun"></div><h3>Local investment. Long-term impact.</h3><p>Specific projects, budgets, implementation partners and results will need to be documented and published. This initiative is a project intention, not a completed investment.</p></div></div></div></section>
 <section id="roadmap"><div class="wrap"><div class="section-head"><div class="eyebrow">06 / Roadmap</div><h2>Build carefully. Publish transparently.</h2><p>Milestones below describe the intended development path; they should be marked complete only after public evidence is available.</p></div><div class="roadmap"><div class="road"><small>PHASE 01</small><h3>Foundation</h3><p>Finalize token economics, whitepaper, legal assessment and project disclosures.</p></div><div class="road"><small>PHASE 02</small><h3>Technical development</h3><p>Develop and test token and sale contracts, custody controls and administrative safeguards.</p></div><div class="road"><small>PHASE 03</small><h3>Verification &amp; launch</h3><p>Independent security review, verified contracts, public sale rules and liquidity planning.</p></div><div class="road"><small>PHASE 04</small><h3>Regional projects</h3><p>Select eligible projects, publish investment records and report measurable progress.</p></div></div></div></section>
@@ -125,5 +157,136 @@ document.querySelectorAll('#navlinks a').forEach(a=>a.addEventListener('click',(
   window.setInterval(refreshOracle, REFRESH_INTERVAL_MS);
 })();
 </script>
-</body></html>
 
+<script>
+/* Purple Gold sale UI — Shasta testnet only. */
+(function(){
+  const ADDR={
+    sale:"TEAhDhXEJVPYK3GmcD9aKKs518BwCqW2nG",
+    pg:"TCa3WgyEkCwdBCsC6qrCso5w3o5km2jaME",
+    usdt:"TG3XXyExBkPp9nzdajDZsozEu4BkaSJozs",
+    oracle:"TWkd2UFR6GXwtUEB7iLboZuoUfi5adQZdo",
+    treasury:"TYhvActzZ7b2RQ6dhKDQyFjJh7xqtPrJv1"
+  };
+  const SALE_ABI=[
+    {"constant":true,"inputs":[],"name":"pgToken","outputs":[{"name":"","type":"address"}],"type":"function"},
+    {"constant":true,"inputs":[],"name":"usdtToken","outputs":[{"name":"","type":"address"}],"type":"function"},
+    {"constant":true,"inputs":[],"name":"oracle","outputs":[{"name":"","type":"address"}],"type":"function"},
+    {"constant":true,"inputs":[],"name":"treasury","outputs":[{"name":"","type":"address"}],"type":"function"},
+    {"constant":true,"inputs":[],"name":"paused","outputs":[{"name":"","type":"bool"}],"type":"function"},
+    {"constant":true,"inputs":[],"name":"currentPrice","outputs":[{"name":"","type":"uint256"}],"type":"function"},
+    {"constant":true,"inputs":[{"name":"pgAmount","type":"uint256"}],"name":"quote","outputs":[{"name":"totalUSDT","type":"uint256"},{"name":"stageAmounts","type":"uint256[4]"},{"name":"stageCosts","type":"uint256[4]"}],"type":"function"},
+    {"constant":true,"inputs":[{"name":"","type":"uint256"}],"name":"stageCaps","outputs":[{"name":"","type":"uint256"}],"type":"function"},
+    {"constant":true,"inputs":[{"name":"","type":"uint256"}],"name":"stageDiscounts","outputs":[{"name":"","type":"uint8"}],"type":"function"},
+    {"constant":true,"inputs":[{"name":"","type":"uint256"}],"name":"stageSold","outputs":[{"name":"","type":"uint256"}],"type":"function"},
+    {"inputs":[{"name":"pgAmount","type":"uint256"},{"name":"maxUSDT","type":"uint256"}],"name":"buy","outputs":[],"stateMutability":"nonpayable","type":"function"}
+  ];
+  const ERC20_ABI=[
+    {"constant":true,"inputs":[{"name":"owner","type":"address"},{"name":"spender","type":"address"}],"name":"allowance","outputs":[{"name":"","type":"uint256"}],"type":"function"},
+    {"constant":true,"inputs":[{"name":"account","type":"address"}],"name":"balanceOf","outputs":[{"name":"","type":"uint256"}],"type":"function"},
+    {"constant":false,"inputs":[{"name":"spender","type":"address"},{"name":"amount","type":"uint256"}],"name":"approve","outputs":[{"name":"","type":"bool"}],"type":"function"}
+  ];
+  const $=id=>document.getElementById(id);
+  let tronWeb=null, account=null, sale=null, usdt=null, lastQuote=null, saleReady=false;
+  const say=(m)=>{$('sale-message').textContent=m;};
+  const walletSay=(m)=>{$('wallet-status').textContent=m;};
+  const fmt=(n,d=6)=>{const x=Number(n)/10**d;return x.toLocaleString('en-US',{maximumFractionDigits:d});};
+  const bn=v=>BigInt(v.toString());
+  function pick(v,key,index){if(v && v[key]!==undefined)return v[key];if(v && v[index]!==undefined)return v[index];return v;}
+  function pgRaw(value){if(!/^\d+(\.\d{1,3})?$/.test(value))throw new Error('Enter a valid PG amount with no more than 3 decimals.');const [a,b='']=value.split('.');return BigInt(a)*1000n+BigInt((b+'000').slice(0,3));}
+  function getInjected(){return window.tronWeb || (window.tronLink && window.tronLink.tronWeb) || null;}
+  async function connect(){
+    if(window.tronLink && window.tronLink.request){await window.tronLink.request({method:'tron_requestAccounts'});}
+    tronWeb=getInjected();
+    if(!tronWeb || !tronWeb.ready) throw new Error('TronLink is not unlocked. Open TronLink, select Shasta, then connect again.');
+    const nodeHost=(tronWeb.fullNode && (tronWeb.fullNode.host || tronWeb.fullNode._url)) || '';
+    if(!String(nodeHost).toLowerCase().includes('shasta')) throw new Error('Wrong network or Shasta RPC not detected. Select TRON Shasta in TronLink.');
+    account=tronWeb.defaultAddress && tronWeb.defaultAddress.base58;
+    if(!account) throw new Error('No active TronLink account was found.');
+    sale=await tronWeb.contract(SALE_ABI,ADDR.sale);
+    usdt=await tronWeb.contract(ERC20_ABI,ADDR.usdt);
+    const [pg,usd,oracle,treasury,paused]=await Promise.all([
+      sale.pgToken().call(),sale.usdtToken().call(),sale.oracle().call(),sale.treasury().call(),sale.paused().call()
+    ]);
+    const same=(a,b)=>String(a).toLowerCase()===String(b).toLowerCase();
+    if(!same(pg,ADDR.pg)||!same(usd,ADDR.usdt)||!same(oracle,ADDR.oracle)||!same(treasury,ADDR.treasury)) throw new Error('Connected contract configuration does not match the published Shasta addresses. Purchase disabled.');
+    saleReady=true;
+    walletSay('Connected: '+account);
+    $('connect-button').textContent='Wallet connected';
+    const isPaused=(paused===true || paused==='true' || paused===1 || paused==='1');
+    $('sale-status-badge').textContent=isPaused?'SALE PAUSED':'SHASTA · SALE ACTIVE';
+    $('buy-button').disabled=isPaused;
+    $('buy-button').textContent=isPaused?'Sale paused':'Buy PG';
+    if(isPaused){say('The sale contract is paused by its manager.');}else{say('Wallet and sale contract verified. Enter a PG amount and get a quote.');}
+    await refreshStages();
+    if($('pg-amount').value) await getQuote();
+  }
+  async function refreshStages(){
+    if(!sale) return;
+    const items=await Promise.all([0,1,2,3].map(async i=>{
+      const [cap,sold,discount]=await Promise.all([sale.stageCaps(i).call(),sale.stageSold(i).call(),sale.stageDiscounts(i).call()]);
+      return {cap:bn(cap),sold:bn(sold),discount:Number(discount)};
+    }));
+    $('sale-stages').innerHTML=items.map((x,i)=>{
+      const pct=x.cap===0n?0:Number(x.sold*10000n/x.cap)/100;
+      const remain=x.cap>x.sold?x.cap-x.sold:0n;
+      return `<article class="stage"><div class="step">Stage 0${i+1}</div><h3>${fmt(x.cap,3)} PG</h3><div class="discount">${x.discount}% off</div><p>${fmt(x.sold,3)} PG sold</p><p class="stage-meta">${fmt(remain,3)} PG remaining · ${pct.toFixed(2)}% sold</p><div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div></article>`;
+    }).join('');
+  }
+  async function getQuote(){
+    try{
+      if(!saleReady) throw new Error('Connect and verify your Shasta wallet first.');
+      const amount=pgRaw($('pg-amount').value.trim());
+      if(amount<=0n) throw new Error('Enter a PG amount greater than zero.');
+      const q=await sale.quote(amount.toString()).call();
+      const total=bn(pick(q,'totalUSDT',0));
+      const stageAmounts=pick(q,'stageAmounts',1);
+      const stageCosts=pick(q,'stageCosts',2);
+      const price=bn(await sale.currentPrice().call());
+      if(total<2000000n) throw new Error('Minimum purchase is 2 USDT.');
+      lastQuote={amount,total,price,stageAmounts,stageCosts};
+      $('quote-usdt').textContent=fmt(total,6)+' USDT';
+      $('quote-price').textContent='$'+fmt(price,6)+' per PG';
+      $('buy-button').disabled=false;
+      $('buy-button').textContent='Buy '+$('pg-amount').value+' PG';
+      say('Quote ready. Final cost is checked again by the contract when you confirm the purchase.');
+    }catch(e){lastQuote=null;$('quote-usdt').textContent='—';$('quote-price').textContent='—';$('buy-button').disabled=true;say(e.message||String(e));}
+  }
+  async function buy(){
+    try{
+      if(!saleReady||!lastQuote) throw new Error('Connect your wallet and get a fresh quote first.');
+      $('buy-button').disabled=true;
+      const amount=lastQuote.amount;
+      say('Checking USDT balance and allowance…');
+      const [balance,allowance]=await Promise.all([usdt.balanceOf(account).call(),usdt.allowance(account,ADDR.sale).call()]);
+      if(bn(balance)<lastQuote.total) throw new Error('Insufficient USDT balance for this purchase.');
+      let allowed=bn(allowance);
+      if(allowed<lastQuote.total){
+        if(allowed>0n){say('USDT approval needs to be reset. Confirm the zero-allowance transaction in TronLink…');await usdt.approve(ADDR.sale,'0').send({feeLimit:100000000});}
+        say('Confirm USDT spending approval in TronLink…');
+        await usdt.approve(ADDR.sale,lastQuote.total.toString()).send({feeLimit:100000000});
+      }
+      say('Approval checked. Confirm the PG purchase transaction in TronLink…');
+      const fresh=await sale.quote(amount.toString()).call();
+      const freshTotal=bn(pick(fresh,'totalUSDT',0));
+      if(freshTotal>lastQuote.total) throw new Error('The quote increased. Please request a new quote before buying.');
+      const tx=await sale.buy(amount.toString(),lastQuote.total.toString()).send({feeLimit:400000000});
+      say('Purchase transaction submitted: '+(typeof tx==='string'?tx:JSON.stringify(tx)));
+      $('sale-status-badge').textContent='PURCHASE SUBMITTED';
+      await refreshStages();
+      lastQuote=null;
+      $('buy-button').disabled=true;
+      $('buy-button').textContent='Get a new quote';
+      $('quote-usdt').textContent='—';
+      $('quote-price').textContent='—';
+    }catch(e){say('Purchase not completed: '+(e.message||String(e)));$('buy-button').disabled=!lastQuote;}
+  }
+  $('connect-button').addEventListener('click',()=>connect().catch(e=>{walletSay(e.message||String(e));say(e.message||String(e));}));
+  $('quote-button').addEventListener('click',getQuote);
+  $('buy-button').addEventListener('click',buy);
+  $('pg-amount').addEventListener('input',()=>{lastQuote=null;$('buy-button').disabled=true;$('quote-usdt').textContent='—';$('quote-price').textContent='—';});
+  if(getInjected() && getInjected().ready){connect().catch(e=>walletSay(e.message||String(e)));}
+})();
+</script>
+
+</body></html>
