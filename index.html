@@ -208,7 +208,18 @@ document.querySelectorAll('#navlinks a').forEach(a=>a.addEventListener('click',(
     const [pg,usd,oracle,treasury,paused]=await Promise.all([
       sale.pgToken().call(),sale.usdtToken().call(),sale.oracle().call(),sale.treasury().call(),sale.paused().call()
     ]);
-    const same=(a,b)=>String(a).toLowerCase()===String(b).toLowerCase();
+    function normalizeAddress(value){
+      const address=String(value).trim().replace(/^0x/i,'');
+      // TRON addresses may be returned as Base58 (T...) or hexadecimal (41...).
+      if (/^41[0-9a-fA-F]{40}$/.test(address)) return address.toLowerCase();
+      if (/^[0-9a-fA-F]{40}$/.test(address)) return ('41'+address).toLowerCase();
+      try {
+        return String(tronWeb.address.toHex(address)).replace(/^0x/i,'').toLowerCase();
+      } catch (_) {
+        return address.toLowerCase();
+      }
+    }
+    const same=(a,b)=>normalizeAddress(a)===normalizeAddress(b);
     if(!same(pg,ADDR.pg)||!same(usd,ADDR.usdt)||!same(oracle,ADDR.oracle)||!same(treasury,ADDR.treasury)) throw new Error('Connected contract configuration does not match the published Shasta addresses. Purchase disabled.');
     saleReady=true;
     walletSay('Connected: '+account);
