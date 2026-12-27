@@ -79,82 +79,159 @@ document.querySelectorAll('#navlinks a').forEach(a=>a.addEventListener('click',(
 </script>
 <script>
 /*
-  PG Oracle display:
-  - Reads the Shasta oracle immediately when the page opens.
-  - Re-reads it every 5 minutes.
-  - Keeps the last successful displayed values if a later read fails.
-  - Prevents overlapping requests.
+  Purple Gold Oracle display — Shasta Testnet.
+  Sequential requests, timeout, retry and last-good-value preservation.
 */
 (async function () {
   const oracleAddress = "TWkd2UFR6GXwtUEB7iLboZuoUfi5adQZdo";
   const ownerAddress = "TJjTGSQccfTyeNwQNxuQq72qpGmiHLfTsM";
   const api = "https://api.shasta.trongrid.io/wallet/triggerconstantcontract";
+
   const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+  const REQUEST_TIMEOUT_MS = 15000;
+  const MAX_RETRIES = 2;
+
   const status = document.getElementById("oracle-status");
   const goldElement = document.getElementById("gold-price");
   const pgElement = document.getElementById("pg-price");
   const updatedElement = document.getElementById("price-updated");
+
   let isReading = false;
   let hasSuccessfulRead = false;
 
   async function readValue(functionSelector) {
-    const response = await fetch(api, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        owner_address: ownerAddress,
-        contract_address: oracleAddress,
-        function_selector: functionSelector,
-        parameter: "",
-        visible: true
-      })
-    });
-    if (!response.ok) throw new Error("Shasta API HTTP " + response.status);
-    const data = await response.json();
-    if (data.result?.result !== true || !data.constant_result?.[0]) {
-      throw new Error(data.result?.message || "Oracle returned no data");
+    let lastError;
+
+    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+      const controller = new AbortController();
+      const timeout = setTimeout(
+        () => controller.abort(),
+        REQUEST_TIMEOUT_MS
+      );
+
+      try {
+        const response = await fetch(api, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            owner_address: ownerAddress,
+            contract_address: oracleAddress,
+            function_selector: functionSelector,
+            parameter: "",
+            visible: true
+          }),
+          signal: controller.signal
+        });
+
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (
+          data.result?.result !== true ||
+          !data.constant_result?.[0]
+        ) {
+          throw new Error(
+            data.result?.message || "Oracle returned no data"
+          );
+        }
+
+        return BigInt("0x" + data.constant_result[0]);
+
+      } catch (error) {
+        lastError = error.name === "AbortError"
+          ? new Error("Request timed out")
+          : error;
+
+        console.warn(
+          "Oracle request attempt " + (attempt + 1) +
+          " failed for " + functionSelector + ":",
+          lastError
+        );
+
+        if (attempt < MAX_RETRIES) {
+          await new Promise(resolve =>
+            setTimeout(resolve, 1000 * (attempt + 1))
+          );
+        }
+
+      } finally {
+        clearTimeout(timeout);
+      }
     }
-    return BigInt("0x" + data.constant_result[0]);
+
+    throw new Error(
+      functionSelector + ": " +
+      (lastError?.message || "Request failed")
+    );
   }
 
   async function refreshOracle() {
     if (isReading) return;
+
     isReading = true;
-    if (hasSuccessfulRead) {
-      status.textContent = "Refreshing oracle data...";
-    } else {
-      status.textContent = "Connecting to Shasta oracle...";
-    }
+
+    status.textContent = hasSuccessfulRead
+      ? "Refreshing oracle data..."
+      : "Connecting to Shasta oracle...";
 
     try {
-      const [gold, pg, updated] = await Promise.all([
-        readValue("goldPricePerGramE6()"),
-        readValue("getPGPriceE6()"),
-        readValue("lastUpdated()")
-      ]);
+      // Sequential requests reduce simultaneous RPC pressure.
+      const gold = await readValue("goldPricePerGramE6()");
+      const pg = await readValue("getPGPriceE6()");
+      const updated = await readValue("lastUpdated()");
 
-      goldElement.textContent = "$" + (Number(gold) / 1e6).toFixed(4);
-      pgElement.textContent = "$" + (Number(pg) / 1e6).toFixed(6);
-
+      const goldPrice = Number(gold) / 1e6;
+      const pgPrice = Number(pg) / 1e6;
       const timestamp = Number(updated);
+
+      if (
+        !Number.isFinite(goldPrice) ||
+        !Number.isFinite(pgPrice) ||
+        goldPrice <= 0 ||
+        pgPrice <= 0
+      ) {
+        throw new Error("Invalid Oracle price values");
+      }
+
+      goldElement.textContent = "$" + goldPrice.toFixed(4);
+      pgElement.textContent = "$" + pgPrice.toFixed(6);
+
       updatedElement.textContent = timestamp > 0
-        ? new Date(timestamp * 1000).toISOString().replace("T", " ").replace(".000Z", " UTC")
+        ? new Date(timestamp * 1000)
+            .toISOString()
+            .replace("T", " ")
+            .replace(".000Z", " UTC")
         : "Not updated yet";
 
       hasSuccessfulRead = true;
-      status.textContent = "Connected · Oracle data received · Checks every 5 minutes";
+
+      status.textContent =
+        "Connected · Oracle data received · Checks every 5 minutes";
+
     } catch (error) {
-      console.error("PG oracle read error:", error);
+      console.error("PG Oracle read error:", error);
+
       status.textContent = hasSuccessfulRead
         ? "Refresh failed · Showing last successful price"
-        : "Price feed unavailable · " + error.message;
+        : "Price feed unavailable · " +
+          (error.message || String(error));
+
     } finally {
       isReading = false;
     }
   }
 
   await refreshOracle();
-  window.setInterval(refreshOracle, REFRESH_INTERVAL_MS);
+
+  window.setInterval(
+    refreshOracle,
+    REFRESH_INTERVAL_MS
+  );
 })();
 </script>
 
