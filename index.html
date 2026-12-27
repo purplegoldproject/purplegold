@@ -264,33 +264,65 @@ document.querySelectorAll('#navlinks a').forEach(a=>a.addEventListener('click',(
     }catch(e){lastQuote=null;$('quote-usdt').textContent='—';$('quote-price').textContent='—';$('buy-button').disabled=true;say(e.message||String(e));}
   }
   async function buy(){
+    let step='Starting purchase checks';
+    let purchaseSendStarted=false;
     try{
-      if(!saleReady||!lastQuote) throw new Error('Connect your wallet and get a fresh quote first.');
+      if(!saleReady||!lastQuote) throw new Error('Connect your wallet and request a fresh quote first.');
+      if(!tronWeb || !account || typeof account!=='string') throw new Error('The active wallet address is not available on the page. Click Connect TronLink again.');
+      if(!usdt || !sale) throw new Error('The USDT or Sale contract is not available on the page. Refresh the page and reconnect your wallet.');
       $('buy-button').disabled=true;
       const amount=lastQuote.amount;
-      say('Checking USDT balance and allowance…');
-      const [balance,allowance]=await Promise.all([usdt.balanceOf(account).call(),usdt.allowance(account,ADDR.sale).call()]);
-      if(bn(balance)<lastQuote.total) throw new Error('Insufficient USDT balance for this purchase.');
-      let allowed=bn(allowance);
+      step='Reading USDT balance';
+      say(step+'…');
+      const balanceRaw=await usdt.balanceOf(account).call();
+      step='Reading USDT allowance';
+      say(step+'…');
+      const allowanceRaw=await usdt.allowance(account,ADDR.sale).call();
+      const balance=bn(balanceRaw);
+      let allowed=bn(allowanceRaw);
+      if(balance<lastQuote.total) throw new Error('Insufficient USDT balance for this purchase.');
       if(allowed<lastQuote.total){
-        if(allowed>0n){say('USDT approval needs to be reset. Confirm the zero-allowance transaction in TronLink…');await usdt.approve(ADDR.sale,'0').send({feeLimit:100000000});}
-        say('Confirm USDT spending approval in TronLink…');
+        if(allowed>0n){
+          step='Submitting zero-USDT approval';
+          say('The previous allowance must be reset to zero. Review and confirm only the allowance-reset transaction in TronLink…');
+          await usdt.approve(ADDR.sale,'0').send({feeLimit:100000000});
+        }
+        step='Submitting exact USDT approval';
+        say('Review the exact payment approval in TronLink now…');
         await usdt.approve(ADDR.sale,lastQuote.total.toString()).send({feeLimit:100000000});
       }
-      say('Approval checked. Confirm the PG purchase transaction in TronLink…');
+      step='Refreshing price and final quote';
+      say(step+'…');
       const fresh=await sale.quote(amount.toString()).call();
       const freshTotal=bn(pick(fresh,'totalUSDT',0));
-      if(freshTotal>lastQuote.total) throw new Error('The quote increased. Please request a new quote before buying.');
+      if(freshTotal>lastQuote.total) throw new Error('The quoted amount has increased. Request a fresh quote.');
+      step='Submitting PG purchase transaction';
+      say('Purchase submission requested. If TronLink opens, review the transaction details…');
+      purchaseSendStarted=true;
       const tx=await sale.buy(amount.toString(),lastQuote.total.toString()).send({feeLimit:400000000});
-      say('Purchase transaction submitted: '+(typeof tx==='string'?tx:JSON.stringify(tx)));
+      let txid='';
+      if(typeof tx==='string') txid=tx;
+      else if(tx && typeof tx==='object') txid=tx.txid || tx.transaction_id || tx.transactionId || '';
+      say('Purchase transaction submitted.'+(txid?' Transaction ID: '+txid:'')+' Check the transaction status on Shasta to confirm it.');
       $('sale-status-badge').textContent='PURCHASE SUBMITTED';
-      await refreshStages();
       lastQuote=null;
       $('buy-button').disabled=true;
       $('buy-button').textContent='Get a new quote';
       $('quote-usdt').textContent='—';
       $('quote-price').textContent='—';
-    }catch(e){say('Purchase not completed: '+(e.message||String(e)));$('buy-button').disabled=!lastQuote;}
+      try{await refreshStages();}catch(refreshError){console.warn('Stage refresh failed after submission:',refreshError);}
+    }catch(e){
+      const detail=(e && e.message)?e.message:String(e);
+      if(purchaseSendStarted){
+        say('The purchase submission result is uncertain; the request may have reached the network. Do not click again, to avoid a duplicate purchase. Step: '+step+' | Error: '+detail+' | First check your wallet Activity and the contract transactions.');
+        $('buy-button').disabled=true;
+        $('buy-button').textContent='Check transaction first';
+      }else{
+        say('Error during step “'+step+'”: '+detail+'. The PG purchase transaction has not been submitted yet. Send this error text for investigation.');
+        $('buy-button').disabled=!lastQuote;
+      }
+      console.error('PG purchase flow error at:',step,e);
+    }
   }
   $('connect-button').addEventListener('click',()=>connect().catch(e=>{walletSay(e.message||String(e));say(e.message||String(e));}));
   $('quote-button').addEventListener('click',getQuote);
