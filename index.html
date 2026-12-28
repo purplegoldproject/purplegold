@@ -84,10 +84,20 @@ document.querySelectorAll('#navlinks a').forEach(a=>a.addEventListener('click',(
 })();
 </script>
 <script>
-/* Purple Gold sale UI — Shasta testnet only. Wallet context is revalidated before quotes and transaction broadcasts. */
+/* Purple Gold sale UI — Shasta testnet only. */
 (function(){
 "use strict";
-const ADDR={sale:"TEAhDhXEJVPYK3GmcD9aKKs518BwCqW2nG",pg:"TCa3WgyEkCwdBCsC6qrCso5w3o5km2jaME",usdt:"TG3XXyExBkPp9nzdajDZsozEu4BkaSJozs",oracle:"TWkd2UFR6GXwtUEB7iLboZuoUfi5adQZdo",treasury:"TYhvActzZ7b2RQ6dhKDQyFjJh7xqtPrJv1"};
+
+const ADDR={
+ sale:"TEAhDhXEJVPYK3GmcD9aKKs518BwCqW2nG",
+ pg:"TCa3WgyEkCwdBCsC6qrCso5w3o5km2jaME",
+ usdt:"TG3XXyExBkPp9nzdajDZsozEu4BkaSJozs",
+ oracle:"TWkd2UFR6GXwtUEB7iLboZuoUfi5adQZdo",
+ treasury:"TYhvActzZ7b2RQ6dhKDQyFjJh7xqtPrJv1"
+};
+
+const SHASTA_CHAIN_ID="0x94a9059e";
+
 const SALE_ABI=[
 {"constant":true,"inputs":[],"name":"pgToken","outputs":[{"name":"","type":"address"}],"type":"function"},
 {"constant":true,"inputs":[],"name":"usdtToken","outputs":[{"name":"","type":"address"}],"type":"function"},
@@ -99,249 +109,999 @@ const SALE_ABI=[
 {"constant":true,"inputs":[{"name":"","type":"uint256"}],"name":"stageCaps","outputs":[{"name":"","type":"uint256"}],"type":"function"},
 {"constant":true,"inputs":[{"name":"","type":"uint256"}],"name":"stageDiscounts","outputs":[{"name":"","type":"uint8"}],"type":"function"},
 {"constant":true,"inputs":[{"name":"","type":"uint256"}],"name":"stageSold","outputs":[{"name":"","type":"uint256"}],"type":"function"},
-{"inputs":[{"name":"pgAmount","type":"uint256"},{"name":"maxUSDT","type":"uint256"}],"name":"buy","outputs":[],"stateMutability":"nonpayable","type":"function"}];
+{"inputs":[{"name":"pgAmount","type":"uint256"},{"name":"maxUSDT","type":"uint256"}],"name":"buy","outputs":[],"stateMutability":"nonpayable","type":"function"}
+];
+
 const ERC20_ABI=[
 {"constant":true,"inputs":[{"name":"owner","type":"address"},{"name":"spender","type":"address"}],"name":"allowance","outputs":[{"name":"","type":"uint256"}],"type":"function"},
-{"constant":true,"inputs":[{"name":"account","type":"address"}],"name":"balanceOf","outputs":[{"name":"","type":"uint256"}],"type":"function"}];
+{"constant":true,"inputs":[{"name":"account","type":"address"}],"name":"balanceOf","outputs":[{"name":"","type":"uint256"}],"type":"function"}
+];
+
 const $=id=>document.getElementById(id);
-let tronWeb=null,account=null,sale=null,usdt=null,lastQuote=null,saleReady=false,buyInProgress=false,contextEpoch=0;
+
+let tronWeb=null;
+let walletProvider=null;
+let account=null;
+let sale=null;
+let usdt=null;
+let lastQuote=null;
+let saleReady=false;
+let buyInProgress=false;
+let contextEpoch=0;
+let discoveredProvider=null;
+
+const attachedProviders=new WeakSet();
+
 const say=m=>{$("sale-message").textContent=m;};
 const walletSay=m=>{$("wallet-status").textContent=m;};
 const bn=v=>BigInt(v.toString());
-const fmt=(n,d=6)=>(Number(n)/10**d).toLocaleString("en-US",{maximumFractionDigits:d});
-function pick(v,key,index){if(v&&v[key]!==undefined)return v[key];if(v&&v[index]!==undefined)return v[index];return v;}
-function pgRaw(value){if(!/^\d+(\.\d{1,3})?$/.test(value))throw new Error("Enter a valid PG amount with no more than 3 decimals.");const [a,b=""]=value.split(".");return BigInt(a)*1000n+BigInt((b+"000").slice(0,3));}
-function injected(){return window.tronWeb||(window.tronLink&&window.tronLink.tronWeb)||null;}
+
+const fmt=(n,d=6)=>
+ Number(n).toLocaleString("en-US",{
+  maximumFractionDigits:d
+ });
+
+function pick(v,key,index){
+ if(v&&v[key]!==undefined)return v[key];
+ if(v&&v[index]!==undefined)return v[index];
+ return v;
+}
+
+function pgRaw(value){
+ if(!/^\d+(\.\d{1,3})?$/.test(value))
+  throw new Error("Enter a valid PG amount with no more than 3 decimals.");
+
+ const [a,b=""]=value.split(".");
+ return BigInt(a)*1000n+BigInt((b+"000").slice(0,3));
+}
+
+/* Modern TronLink provider discovery with legacy fallback. */
+function getWalletProvider(){
+ return discoveredProvider ||
+        window.tron ||
+        window.tronLink ||
+        null;
+}
+
+function getTronWeb(){
+ const p=getWalletProvider();
+
+ return (p&&p.tronWeb) ||
+        window.tronWeb ||
+        (window.tronLink&&window.tronLink.tronWeb) ||
+        null;
+}
+
+function injected(){
+ return getTronWeb();
+}
+
 function addressHex(provider,value){
- if(!provider||!provider.address||!value)throw new Error("Wallet address is unavailable.");
+ if(!provider||!provider.address||!value)
+  throw new Error("Wallet address is unavailable.");
+
  const raw=String(value).trim();
- if(/^41[0-9a-fA-F]{40}$/.test(raw))return raw.toLowerCase();
- if(/^0x[0-9a-fA-F]{40}$/.test(raw))return("41"+raw.slice(2)).toLowerCase();
- if(/^[0-9a-fA-F]{40}$/.test(raw))return("41"+raw).toLowerCase();
+
+ if(/^41[0-9a-fA-F]{40}$/.test(raw))
+  return raw.toLowerCase();
+
+ if(/^0x[0-9a-fA-F]{40}$/.test(raw))
+  return ("41"+raw.slice(2)).toLowerCase();
+
+ if(/^[0-9a-fA-F]{40}$/.test(raw))
+  return ("41"+raw).toLowerCase();
+
  const converted=provider.address.toHex(raw);
- if(!converted)throw new Error("Could not normalize the active wallet address.");
+
+ if(!converted)
+  throw new Error("Could not normalize the active wallet address.");
+
  return String(converted).replace(/^0x/i,"").toLowerCase();
 }
-function sameAddress(provider,a,b){try{return addressHex(provider,a)===addressHex(provider,b);}catch(_){return false;}}
-function walletSnapshot(){
- const provider=injected();
- if(!provider||!provider.ready)throw new Error("TronLink is not unlocked. Open TronLink, select Shasta, then reconnect.");
- const active=provider.defaultAddress&&provider.defaultAddress.base58;
- if(!active)throw new Error("No active TronLink account was found.");
- const host=(provider.fullNode&&(provider.fullNode.host||provider.fullNode._url))||"";
- if(!String(host).toLowerCase().includes("shasta"))throw new Error("Wrong network. Select TRON Shasta in TronLink.");
- return {provider,account:active,hex:addressHex(provider,active)};
+
+function sameAddress(provider,a,b){
+ try{
+  return addressHex(provider,a)===addressHex(provider,b);
+ }catch(_){
+  return false;
+ }
 }
+
+function walletSnapshot(){
+ const p=getWalletProvider();
+ const tw=getTronWeb();
+
+ if(!p||!tw||!tw.ready)
+  throw new Error("TronLink is not unlocked. Open TronLink, select Shasta, then reconnect.");
+
+ const active=tw.defaultAddress&&tw.defaultAddress.base58;
+
+ if(!active)
+  throw new Error("No active TronLink account was found.");
+
+ const host=(tw.fullNode&&(tw.fullNode.host||tw.fullNode._url))||"";
+
+ if(!String(host).toLowerCase().includes("shasta"))
+  throw new Error("Wrong network. Select TRON Shasta in TronLink.");
+
+ return {
+  provider:p,
+  tronWeb:tw,
+  account:active,
+  hex:addressHex(tw,active)
+ };
+}
+
+function clearQuote(){
+ lastQuote=null;
+
+ $("quote-usdt").textContent="—";
+ $("quote-price").textContent="—";
+
+ $("buy-button").disabled=true;
+ $("buy-button").textContent="Get quote";
+}
+
 function invalidateContext(message){
- contextEpoch++;saleReady=false;lastQuote=null;sale=null;usdt=null;account=null;tronWeb=null;
- $("quote-usdt").textContent="—";$("quote-price").textContent="—";
- $("buy-button").disabled=true;$("buy-button").textContent="Connect wallet first";
+ contextEpoch++;
+
+ saleReady=false;
+ lastQuote=null;
+ sale=null;
+ usdt=null;
+ account=null;
+ tronWeb=null;
+ walletProvider=null;
+
+ $("quote-usdt").textContent="—";
+ $("quote-price").textContent="—";
+
+ $("buy-button").disabled=true;
+ $("buy-button").textContent="Connect wallet first";
+
+ $("connect-button").textContent="Connect TronLink";
  $("sale-status-badge").textContent="WALLET CONTEXT CHANGED";
- walletSay(message||"Wallet account or network changed. Reconnect and request a new quote.");
+
+ walletSay(message||
+  "Wallet account or network changed. Reconnect and request a new quote.");
+
  say("Previous quote invalidated. Reconnect TronLink on Shasta before continuing.");
 }
+
 function ensureContext(){
  const snap=walletSnapshot();
- if(!saleReady||!tronWeb||!account||!sameAddress(snap.provider,account,snap.account)){
-  invalidateContext("Wallet account changed or connection expired. Reconnect TronLink.");
-  throw new Error("Wallet account changed. Reconnect TronLink and request a new quote.");
+
+ if(
+  !saleReady ||
+  !tronWeb ||
+  !account ||
+  !sameAddress(snap.tronWeb,account,snap.account)
+ ){
+  invalidateContext(
+   "Wallet account changed or connection expired. Reconnect TronLink."
+  );
+
+  throw new Error(
+   "Wallet account changed. Reconnect TronLink and request a new quote."
+  );
  }
- const oldProvider=tronWeb;
- const oldHost=(oldProvider.fullNode&&(oldProvider.fullNode.host||oldProvider.fullNode._url))||"";
- const newHost=(snap.provider.fullNode&&(snap.provider.fullNode.host||snap.provider.fullNode._url))||"";
- if(oldProvider!==snap.provider||!String(newHost).toLowerCase().includes("shasta")||!String(oldHost).toLowerCase().includes("shasta")){
-  invalidateContext("Wallet network/provider changed. Reconnect on Shasta.");
-  throw new Error("Wallet network or provider changed. Reconnect on Shasta.");
+
+ const oldHost=
+  (tronWeb.fullNode&&(tronWeb.fullNode.host||tronWeb.fullNode._url))||"";
+
+ const newHost=
+  (snap.tronWeb.fullNode&&(snap.tronWeb.fullNode.host||snap.tronWeb.fullNode._url))||"";
+
+ if(
+  snap.tronWeb!==tronWeb ||
+  snap.provider!==walletProvider ||
+  !String(newHost).toLowerCase().includes("shasta") ||
+  !String(oldHost).toLowerCase().includes("shasta")
+ ){
+  invalidateContext(
+   "Wallet network or provider changed. Reconnect on Shasta."
+  );
+
+  throw new Error(
+   "Wallet network or provider changed. Reconnect on Shasta."
+  );
  }
+
  return snap;
 }
-function clearQuote(){
- lastQuote=null;$("quote-usdt").textContent="—";$("quote-price").textContent="—";
- $("buy-button").disabled=true;$("buy-button").textContent="Get quote";
+
+/* Handle account and network changes from modern and legacy providers. */
+function handleAccountsChanged(accounts){
+ if(!saleReady)return;
+
+ if(!Array.isArray(accounts)||accounts.length===0){
+  invalidateContext(
+   "TronLink is locked or disconnected. Unlock it and reconnect."
+  );
+  return;
+ }
+
+ const newAccount=accounts[0];
+
+ if(!sameAddress(tronWeb,newAccount,account)){
+  invalidateContext(
+   "TronLink account changed. Reconnect and request a new quote."
+  );
+ }
 }
+
+function handleChainChanged(chainId){
+ if(!saleReady)return;
+
+ const id=String(chainId||"").toLowerCase();
+
+ if(id && id!==SHASTA_CHAIN_ID){
+  invalidateContext(
+   "Network changed. Select TRON Shasta and reconnect."
+  );
+  return;
+ }
+
+ try{
+  const snap=walletSnapshot();
+
+  if(
+   snap.tronWeb!==tronWeb ||
+   snap.provider!==walletProvider ||
+   !sameAddress(snap.tronWeb,snap.account,account)
+  ){
+   invalidateContext(
+    "Wallet context changed. Reconnect on Shasta."
+   );
+  }
+ }catch(e){
+  invalidateContext(
+   "Wallet network changed or is unavailable. Reconnect on Shasta."
+  );
+ }
+}
+
+function attachProviderEvents(provider){
+ if(!provider||typeof provider.on!=="function")return;
+ if(attachedProviders.has(provider))return;
+
+ attachedProviders.add(provider);
+
+ try{
+  provider.on("accountsChanged",handleAccountsChanged);
+  provider.on("chainChanged",handleChainChanged);
+
+  provider.on("disconnect",()=>{
+   if(saleReady){
+    invalidateContext(
+     "TronLink disconnected. Reconnect your wallet."
+    );
+   }
+  });
+
+  provider.on("connect",()=>{
+   if(!saleReady)return;
+
+   try{
+    const snap=walletSnapshot();
+
+    if(
+     snap.tronWeb!==tronWeb ||
+     snap.provider!==walletProvider ||
+     !sameAddress(snap.tronWeb,snap.account,account)
+    ){
+     invalidateContext(
+      "Wallet connection changed. Reconnect to continue."
+     );
+    }
+   }catch(_){
+    invalidateContext(
+     "Wallet connection changed. Reconnect to continue."
+    );
+   }
+  });
+
+ }catch(e){
+  console.warn("TronLink event listener error:",e);
+ }
+}
+
 function listenWalletEvents(){
- const tl=window.tronLink;
- if(!tl||typeof tl.on!=="function"||tl.__pgListenersAttached)return;
- tl.__pgListenersAttached=true;
- const changed=()=>{if(saleReady)invalidateContext("TronLink reported an account or network change. Reconnect to continue.");};
- ["addressChanged","chainChanged","accountsChanged"].forEach(event=>{try{tl.on(event,changed);}catch(e){console.warn("Could not attach TronLink event",event,e);}});
+ const modern=window.tron;
+ const legacy=window.tronLink;
+
+ if(modern)attachProviderEvents(modern);
+ if(legacy&&legacy!==modern)attachProviderEvents(legacy);
+ if(discoveredProvider)attachProviderEvents(discoveredProvider);
 }
-async function connect(){
- clearQuote();saleReady=false;account=null;sale=null;usdt=null;tronWeb=null;
- const epoch=++contextEpoch;
- if(window.tronLink&&typeof window.tronLink.request==="function")await window.tronLink.request({method:"tron_requestAccounts"});
- const snap=walletSnapshot();
- tronWeb=snap.provider;account=snap.account;
- if(typeof tronWeb.setAddress==="function")tronWeb.setAddress(account);
- const saleCandidate=await tronWeb.contract(SALE_ABI,ADDR.sale);
- const usdtCandidate=await tronWeb.contract(ERC20_ABI,ADDR.usdt);
- const [pg,usd,oracle,treasury,paused]=await Promise.all([
-  saleCandidate.pgToken().call(),saleCandidate.usdtToken().call(),saleCandidate.oracle().call(),
-  saleCandidate.treasury().call(),saleCandidate.paused().call()
- ]);
- if(epoch!==contextEpoch)throw new Error("Wallet context changed while connecting. Reconnect.");
- const now=walletSnapshot();
- if(now.provider!==tronWeb||!sameAddress(tronWeb,account,now.account))throw new Error("Wallet account or provider changed during connection. Reconnect.");
- if(!String((tronWeb.fullNode&&(tronWeb.fullNode.host||tronWeb.fullNode._url))||"").toLowerCase().includes("shasta"))throw new Error("Wrong network. Select TRON Shasta.");
- if(!sameAddress(tronWeb,pg,ADDR.pg)||!sameAddress(tronWeb,usd,ADDR.usdt)||!sameAddress(tronWeb,oracle,ADDR.oracle)||!sameAddress(tronWeb,treasury,ADDR.treasury))
-  throw new Error("Connected contract configuration does not match the published Shasta addresses. Purchase disabled.");
- sale=saleCandidate;usdt=usdtCandidate;saleReady=true;
- const isPaused=paused===true||paused==="true"||paused===1||paused==="1";
- walletSay("Connected: "+account);$("connect-button").textContent="Wallet connected";
- $("sale-status-badge").textContent=isPaused?"SALE PAUSED":"SHASTA · SALE ACTIVE";
- $("buy-button").disabled=isPaused;$("buy-button").textContent=isPaused?"Sale paused":"Get quote";
- say(isPaused?"The sale contract reports that the sale is paused.":"Wallet and sale contract verified. Enter a PG amount and get a quote.");
+
+/* TIP-6963 provider announcement support. */
+window.addEventListener("TIP6963:announceProvider",event=>{
+ const detail=event.detail||{};
+ const info=detail.info||{};
+ const provider=detail.provider;
+
+ if(!provider)return;
+
+ const name=String(info.name||"").toLowerCase();
+ const rdns=String(info.rdns||"").toLowerCase();
+
+ if(name.includes("tronlink")||rdns.includes("tronlink")){
+  discoveredProvider=provider;
+  attachProviderEvents(provider);
+ }
+});
+
+try{
+ window.dispatchEvent(new Event("TIP6963:requestProvider"));
+}catch(e){
+ console.warn("TIP6963 provider request unavailable:",e);
+}
+
+async function requestWalletAccess(){
  listenWalletEvents();
- await refreshStages();
- if($("pg-amount").value&&!isPaused)await getQuote();
+
+ const p=getWalletProvider();
+
+ if(!p)
+  throw new Error("TronLink was not detected. Install or unlock the TronLink extension.");
+
+ if(typeof p.request==="function"){
+  try{
+   await p.request({method:"eth_requestAccounts"});
+   return;
+  }catch(e){
+   const code=e&&e.code;
+
+   /* Legacy TronLink request fallback for unsupported modern method. */
+   if(
+    code===4200 ||
+    code===-32601 ||
+    /unsupported|not found|method/i.test(String(e&&e.message||""))
+   ){
+    if(
+     window.tronLink &&
+     window.tronLink!==p &&
+     typeof window.tronLink.request==="function"
+    ){
+     await window.tronLink.request({
+      method:"tron_requestAccounts"
+     });
+     return;
+    }
+   }
+
+   throw e;
+  }
+ }
+
+ if(
+  window.tronLink &&
+  typeof window.tronLink.request==="function"
+ ){
+  await window.tronLink.request({
+   method:"tron_requestAccounts"
+  });
+  return;
+ }
+
+ /* Older injected TronLink may already have an unlocked account. */
+ const tw=getTronWeb();
+
+ if(tw&&tw.ready&&tw.defaultAddress&&tw.defaultAddress.base58)
+  return;
+
+ throw new Error("Could not request wallet access from TronLink.");
 }
+
+async function connect(){
+ clearQuote();
+
+ saleReady=false;
+ account=null;
+ sale=null;
+ usdt=null;
+ tronWeb=null;
+ walletProvider=null;
+
+ const epoch=++contextEpoch;
+
+ $("connect-button").disabled=true;
+ $("connect-button").textContent="Connecting…";
+
+ try{
+  await requestWalletAccess();
+
+  listenWalletEvents();
+
+  const snap=walletSnapshot();
+
+  tronWeb=snap.tronWeb;
+  walletProvider=snap.provider;
+  account=snap.account;
+
+  if(typeof tronWeb.setAddress==="function")
+   tronWeb.setAddress(account);
+
+  const saleCandidate=await tronWeb.contract(SALE_ABI,ADDR.sale);
+  const usdtCandidate=await tronWeb.contract(ERC20_ABI,ADDR.usdt);
+
+  const [pg,usd,oracle,treasury,paused]=await Promise.all([
+   saleCandidate.pgToken().call(),
+   saleCandidate.usdtToken().call(),
+   saleCandidate.oracle().call(),
+   saleCandidate.treasury().call(),
+   saleCandidate.paused().call()
+  ]);
+
+  if(epoch!==contextEpoch)
+   throw new Error("Wallet context changed while connecting. Reconnect.");
+
+  const now=walletSnapshot();
+
+  if(
+   now.provider!==walletProvider ||
+   now.tronWeb!==tronWeb ||
+   !sameAddress(tronWeb,account,now.account)
+  ){
+   throw new Error(
+    "Wallet account or provider changed during connection. Reconnect."
+   );
+  }
+
+  if(!String(
+   (tronWeb.fullNode&&(tronWeb.fullNode.host||tronWeb.fullNode._url))||""
+  ).toLowerCase().includes("shasta")){
+   throw new Error("Wrong network. Select TRON Shasta.");
+  }
+
+  if(
+   !sameAddress(tronWeb,pg,ADDR.pg) ||
+   !sameAddress(tronWeb,usd,ADDR.usdt) ||
+   !sameAddress(tronWeb,oracle,ADDR.oracle) ||
+   !sameAddress(tronWeb,treasury,ADDR.treasury)
+  ){
+   throw new Error(
+    "Connected contract configuration does not match the published Shasta addresses. Purchase disabled."
+   );
+  }
+
+  sale=saleCandidate;
+  usdt=usdtCandidate;
+  saleReady=true;
+
+  const isPaused=
+   paused===true ||
+   paused==="true" ||
+   paused===1 ||
+   paused==="1";
+
+  walletSay("Connected: "+account);
+  $("connect-button").textContent="Wallet connected";
+
+  $("sale-status-badge").textContent=
+   isPaused?"SALE PAUSED":"SHASTA · SALE ACTIVE";
+
+  $("buy-button").disabled=isPaused;
+  $("buy-button").textContent=
+   isPaused?"Sale paused":"Get quote";
+
+  say(
+   isPaused
+    ?"The sale contract reports that the sale is paused."
+    :"Wallet and sale contract verified. Enter a PG amount and get a quote."
+  );
+
+  listenWalletEvents();
+
+  await refreshStages();
+
+  if($("pg-amount").value&&!isPaused)
+   await getQuote();
+
+ }finally{
+  $("connect-button").disabled=false;
+ }
+}
+
 async function refreshStages(){
  if(!sale||!saleReady)return;
+
  ensureContext();
- const localSale=sale,epoch=contextEpoch;
+
+ const localSale=sale;
+ const epoch=contextEpoch;
+
  const items=await Promise.all([0,1,2,3].map(async i=>{
-  const [cap,sold,discount]=await Promise.all([localSale.stageCaps(i).call(),localSale.stageSold(i).call(),localSale.stageDiscounts(i).call()]);
-  return{cap:bn(cap),sold:bn(sold),discount:Number(discount)};
+  const [cap,sold,discount]=await Promise.all([
+   localSale.stageCaps(i).call(),
+   localSale.stageSold(i).call(),
+   localSale.stageDiscounts(i).call()
+  ]);
+
+  return{
+   cap:bn(cap),
+   sold:bn(sold),
+   discount:Number(discount)
+  };
  }));
- ensureContext();if(epoch!==contextEpoch)return;
+
+ ensureContext();
+
+ if(epoch!==contextEpoch)return;
+
  $("sale-stages").innerHTML=items.map((x,i)=>{
-  const pct=x.cap===0n?0:Number(x.sold*10000n/x.cap)/100,remaining=x.cap>x.sold?x.cap-x.sold:0n;
-  return `<article class="stage"><div class="step">Stage 0${i+1}</div><h3>${fmt(x.cap,3)} PG</h3><div class="discount">${x.discount}% off</div><p>${fmt(x.sold,3)} PG sold</p><p>${fmt(remaining,3)} PG remaining · ${pct.toFixed(2)}% sold</p><div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div></article>`;
+  const pct=x.cap===0n?0:Number(x.sold*10000n/x.cap)/100;
+  const remaining=x.cap>x.sold?x.cap-x.sold:0n;
+
+  return `<article class="stage">
+   <div class="step">Stage 0${i+1}</div>
+   <h3>${fmt(x.cap,3)} PG</h3>
+   <div class="discount">${x.discount}% off</div>
+   <p>${fmt(x.sold,3)} PG sold</p>
+   <p>${fmt(remaining,3)} PG remaining · ${pct.toFixed(2)}% sold</p>
+   <div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div>
+  </article>`;
  }).join("");
 }
+
 async function getQuote(){
  try{
   ensureContext();
-  const amount=pgRaw($("pg-amount").value.trim());if(amount<=0n)throw new Error("Enter a PG amount greater than zero.");
-  const quoteAccount=account,quoteEpoch=contextEpoch,localSale=sale;
+
+  const amount=pgRaw($("pg-amount").value.trim());
+
+  if(amount<=0n)
+   throw new Error("Enter a PG amount greater than zero.");
+
+  const quoteAccount=account;
+  const quoteEpoch=contextEpoch;
+  const localSale=sale;
+
   const q=await localSale.quote(amount.toString()).call();
-  const total=bn(pick(q,"totalUSDT",0)),price=bn(await localSale.currentPrice().call());
+
+  const total=bn(pick(q,"totalUSDT",0));
+  const price=bn(await localSale.currentPrice().call());
+
   ensureContext();
-  if(quoteEpoch!==contextEpoch||!sameAddress(tronWeb,quoteAccount,account))throw new Error("Wallet changed while calculating the quote. Request a new quote.");
-  if(total<2000000n)throw new Error("Minimum purchase is 2 USDT.");
-  lastQuote={amount,total,price,account:quoteAccount,epoch:quoteEpoch};
-  $("quote-usdt").textContent=fmt(total,6)+" USDT";$("quote-price").textContent="$"+fmt(price,6)+" per PG";
-  $("buy-button").disabled=false;$("buy-button").textContent="Buy "+$("pg-amount").value+" PG";
-  say("Quote ready. The contract will check the final cost again when the purchase is submitted.");
- }catch(e){clearQuote();say(e.message||String(e));}
+
+  if(
+   quoteEpoch!==contextEpoch ||
+   !sameAddress(tronWeb,quoteAccount,account)
+  ){
+   throw new Error(
+    "Wallet changed while calculating the quote. Request a new quote."
+   );
+  }
+
+  if(total<2000000n)
+   throw new Error("Minimum purchase is 2 USDT.");
+
+  lastQuote={
+   amount,
+   total,
+   price,
+   account:quoteAccount,
+   epoch:quoteEpoch
+  };
+
+  $("quote-usdt").textContent=fmt(total,6)+" USDT";
+  $("quote-price").textContent="$"+fmt(price,6)+" per PG";
+
+  $("buy-button").disabled=false;
+  $("buy-button").textContent="Buy "+$("pg-amount").value+" PG";
+
+  say(
+   "Quote ready. The contract will check the final cost again when the purchase is submitted."
+  );
+
+ }catch(e){
+  clearQuote();
+  say(e.message||String(e));
+ }
 }
-async function buildTransaction(contractAddress,selector,parameters,feeLimit,stepLabel){
- ensureContext();say(stepLabel+": building transaction…");
+
+async function buildTransaction(
+ contractAddress,
+ selector,
+ parameters,
+ feeLimit,
+ stepLabel
+){
+ ensureContext();
+
+ say(stepLabel+": building transaction…");
+
  const issuer=tronWeb.defaultAddress.hex;
- const built=await tronWeb.transactionBuilder.triggerSmartContract(contractAddress,selector,{feeLimit,callValue:0},parameters,issuer);
- if(!built||!built.result||built.result.result!==true||!built.transaction)throw new Error(stepLabel+" transaction could not be built: "+JSON.stringify(built&&built.result||built));
- ensureContext();say(stepLabel+": extending transaction expiration…");
- const extended=await tronWeb.transactionBuilder.extendExpiration(built.transaction,60);
- if(!extended||!extended.txID)throw new Error(stepLabel+" expiration extension failed.");
- ensureContext();say(stepLabel+": waiting for TronLink signature…");
+
+ const built=await tronWeb.transactionBuilder.triggerSmartContract(
+  contractAddress,
+  selector,
+  {feeLimit,callValue:0},
+  parameters,
+  issuer
+ );
+
+ if(
+  !built ||
+  !built.result ||
+  built.result.result!==true ||
+  !built.transaction
+ ){
+  throw new Error(
+   stepLabel+" transaction could not be built: "+
+   JSON.stringify(built&&built.result||built)
+  );
+ }
+
+ ensureContext();
+
+ say(stepLabel+": extending transaction expiration…");
+
+ const extended=await tronWeb.transactionBuilder.extendExpiration(
+  built.transaction,
+  60
+ );
+
+ if(!extended||!extended.txID)
+  throw new Error(stepLabel+" expiration extension failed.");
+
+ ensureContext();
+
+ say(stepLabel+": waiting for TronLink signature…");
+
  const signed=await tronWeb.trx.sign(extended);
- if(!signed||!Array.isArray(signed.signature)||signed.signature.length===0)throw new Error(stepLabel+" was not signed in TronLink.");
- ensureContext();say(stepLabel+": broadcasting to Shasta…");
+
+ if(!signed||!Array.isArray(signed.signature)||signed.signature.length===0)
+  throw new Error(stepLabel+" was not signed in TronLink.");
+
+ ensureContext();
+
+ say(stepLabel+": broadcasting to Shasta…");
+
  const broadcast=await tronWeb.trx.sendRawTransaction(signed);
- if(!broadcast||broadcast.result!==true)throw new Error(stepLabel+" broadcast result is uncertain: "+JSON.stringify(broadcast));
- const txid=broadcast.txid||broadcast.txID||signed.txID||extended.txID;
- if(!txid)throw new Error(stepLabel+" was broadcast but no transaction ID was returned. Check wallet Activity before retrying.");
+
+ if(!broadcast||broadcast.result!==true)
+  throw new Error(
+   stepLabel+" broadcast result is uncertain: "+JSON.stringify(broadcast)
+  );
+
+ const txid=
+  broadcast.txid ||
+  broadcast.txID ||
+  signed.txID ||
+  extended.txID;
+
+ if(!txid)
+  throw new Error(
+   stepLabel+" was broadcast but no transaction ID was returned. Check wallet Activity before retrying."
+  );
+
  return txid;
 }
+
 async function waitForConfirmation(txid,label){
  const start=Date.now();
+
  while(Date.now()-start<90000){
   try{
    const info=await tronWeb.trx.getTransactionInfo(txid);
+
    if(info&&info.id){
-    if(info.receipt&&info.receipt.result==="SUCCESS")return info;
-    if(info.receipt&&info.receipt.result&&info.receipt.result!=="SUCCESS")throw new Error(label+" failed on-chain: "+info.receipt.result);
+    if(info.receipt&&info.receipt.result==="SUCCESS")
+     return info;
+
+    if(
+     info.receipt &&
+     info.receipt.result &&
+     info.receipt.result!=="SUCCESS"
+    ){
+     throw new Error(
+      label+" failed on-chain: "+info.receipt.result
+     );
+    }
    }
-  }catch(e){if(String(e.message||e).includes("failed on-chain"))throw e;}
+  }catch(e){
+   if(String(e.message||e).includes("failed on-chain"))
+    throw e;
+  }
+
   await new Promise(r=>setTimeout(r,3000));
  }
- throw new Error(label+" was broadcast (TXID: "+txid+") but confirmation is still pending. Do not submit it again; check Shasta TronScan.");
+
+ throw new Error(
+  label+" was broadcast (TXID: "+txid+
+  ") but confirmation is still pending. Do not submit it again; check Shasta TronScan."
+ );
 }
+
 async function approveUsdt(amount){
- const txid=await buildTransaction(ADDR.usdt,"approve(address,uint256)",[
-  {type:"address",value:ADDR.sale},{type:"uint256",value:amount.toString()}
- ],100000000,"USDT approval");
+ const txid=await buildTransaction(
+  ADDR.usdt,
+  "approve(address,uint256)",
+  [
+   {type:"address",value:ADDR.sale},
+   {type:"uint256",value:amount.toString()}
+  ],
+  100000000,
+  "USDT approval"
+ );
+
  await waitForConfirmation(txid,"USDT approval");
- ensureContext();return txid;
+
+ ensureContext();
+
+ return txid;
 }
+
 async function buy(){
  if(buyInProgress)return;
- let purchaseBroadcast=false,purchaseTxid="";
+
+ let purchaseBroadcast=false;
+ let purchaseTxid="";
+
  try{
   ensureContext();
-  if(!lastQuote)throw new Error("Connect your wallet and request a fresh quote first.");
-  if(lastQuote.epoch!==contextEpoch||!sameAddress(tronWeb,lastQuote.account,account))throw new Error("This quote belongs to a previous wallet session. Request a new quote.");
-  buyInProgress=true;$("buy-button").disabled=true;
-  const amount=lastQuote.amount,quotedTotal=lastQuote.total,quoteAccount=account,quoteEpoch=contextEpoch;
-  say("Checking USDT balance and allowance…");
-  const balance=bn(await usdt.balanceOf(quoteAccount).call());
-  ensureContext();
-  let allowed=bn(await usdt.allowance(quoteAccount,ADDR.sale).call());
-  ensureContext();
-  if(balance<quotedTotal)throw new Error("Insufficient USDT balance for this purchase.");
-  if(allowed<quotedTotal){
-   if(allowed>0n){
-    say("A previous non-zero allowance must be reset. Confirm only the zero-USDT approval in TronLink.");
-    const resetTx=await approveUsdt(0n);
-    ensureContext();allowed=bn(await usdt.allowance(quoteAccount,ADDR.sale).call());
-    if(allowed!==0n)throw new Error("Allowance reset was not reflected on-chain. Stop and check the transaction: "+resetTx);
-   }
-   say("Approve the exact quoted USDT amount in TronLink.");
-   const approvalTx=await approveUsdt(quotedTotal);
-   ensureContext();allowed=bn(await usdt.allowance(quoteAccount,ADDR.sale).call());
-   if(allowed<quotedTotal)throw new Error("USDT approval is not yet reflected in allowance. Approval TXID: "+approvalTx);
+
+  if(!lastQuote)
+   throw new Error(
+    "Connect your wallet and request a fresh quote first."
+   );
+
+  if(
+   lastQuote.epoch!==contextEpoch ||
+   !sameAddress(tronWeb,lastQuote.account,account)
+  ){
+   throw new Error(
+    "This quote belongs to a previous wallet session. Request a new quote."
+   );
   }
+
+  buyInProgress=true;
+  $("buy-button").disabled=true;
+
+  const amount=lastQuote.amount;
+  const quotedTotal=lastQuote.total;
+  const quoteAccount=account;
+  const quoteEpoch=contextEpoch;
+
+  say("Checking USDT balance and allowance…");
+
+  const balance=bn(await usdt.balanceOf(quoteAccount).call());
+
   ensureContext();
-  if(quoteEpoch!==contextEpoch||!sameAddress(tronWeb,quoteAccount,account))throw new Error("Wallet changed during approval. Reconnect and request a new quote.");
+
+  let allowed=bn(
+   await usdt.allowance(quoteAccount,ADDR.sale).call()
+  );
+
+  ensureContext();
+
+  if(balance<quotedTotal)
+   throw new Error("Insufficient USDT balance for this purchase.");
+
+  if(allowed<quotedTotal){
+
+   if(allowed>0n){
+    say(
+     "A previous non-zero allowance must be reset. Confirm only the zero-USDT approval in TronLink."
+    );
+
+    const resetTx=await approveUsdt(0n);
+
+    ensureContext();
+
+    allowed=bn(
+     await usdt.allowance(quoteAccount,ADDR.sale).call()
+    );
+
+    if(allowed!==0n)
+     throw new Error(
+      "Allowance reset was not reflected on-chain. Stop and check the transaction: "+resetTx
+     );
+   }
+
+   say("Approve the exact quoted USDT amount in TronLink.");
+
+   const approvalTx=await approveUsdt(quotedTotal);
+
+   ensureContext();
+
+   allowed=bn(
+    await usdt.allowance(quoteAccount,ADDR.sale).call()
+   );
+
+   if(allowed<quotedTotal)
+    throw new Error(
+     "USDT approval is not yet reflected in allowance. Approval TXID: "+approvalTx
+    );
+  }
+
+  ensureContext();
+
+  if(
+   quoteEpoch!==contextEpoch ||
+   !sameAddress(tronWeb,quoteAccount,account)
+  ){
+   throw new Error(
+    "Wallet changed during approval. Reconnect and request a new quote."
+   );
+  }
+
   say("Refreshing the sale quote…");
-  const fresh=await sale.quote(amount.toString()).call(),freshTotal=bn(pick(fresh,"totalUSDT",0));
+
+  const fresh=await sale.quote(amount.toString()).call();
+  const freshTotal=bn(pick(fresh,"totalUSDT",0));
+
   ensureContext();
-  if(freshTotal>quotedTotal)throw new Error("The current quote is higher than the approved amount. Request a new quote.");
+
+  if(freshTotal>quotedTotal)
+   throw new Error(
+    "The current quote is higher than the approved amount. Request a new quote."
+   );
+
   say("Building PG purchase transaction…");
-  const built=await tronWeb.transactionBuilder.triggerSmartContract(ADDR.sale,"buy(uint256,uint256)",{feeLimit:400000000,callValue:0},
-   [{type:"uint256",value:amount.toString()},{type:"uint256",value:quotedTotal.toString()}],tronWeb.defaultAddress.hex);
-  if(!built||!built.result||built.result.result!==true||!built.transaction)throw new Error("Purchase transaction could not be built: "+JSON.stringify(built&&built.result||built));
+
+  const built=await tronWeb.transactionBuilder.triggerSmartContract(
+   ADDR.sale,
+   "buy(uint256,uint256)",
+   {feeLimit:400000000,callValue:0},
+   [
+    {type:"uint256",value:amount.toString()},
+    {type:"uint256",value:quotedTotal.toString()}
+   ],
+   tronWeb.defaultAddress.hex
+  );
+
+  if(
+   !built ||
+   !built.result ||
+   built.result.result!==true ||
+   !built.transaction
+  ){
+   throw new Error(
+    "Purchase transaction could not be built: "+
+    JSON.stringify(built&&built.result||built)
+   );
+  }
+
   ensureContext();
+
   say("Extending PG purchase transaction expiration…");
-  const extended=await tronWeb.transactionBuilder.extendExpiration(built.transaction,60);
-  if(!extended||!extended.txID)throw new Error("Purchase transaction expiration extension failed.");
+
+  const extended=await tronWeb.transactionBuilder.extendExpiration(
+   built.transaction,
+   60
+  );
+
+  if(!extended||!extended.txID)
+   throw new Error("Purchase transaction expiration extension failed.");
+
   ensureContext();
+
   say("Waiting for TronLink signature for PG purchase…");
+
   const signed=await tronWeb.trx.sign(extended);
-  if(!signed||!Array.isArray(signed.signature)||signed.signature.length===0)throw new Error("Purchase was not signed. No purchase broadcast was made.");
+
+  if(!signed||!Array.isArray(signed.signature)||signed.signature.length===0)
+   throw new Error(
+    "Purchase was not signed. No purchase broadcast was made."
+   );
+
   ensureContext();
-  if(quoteEpoch!==contextEpoch||!sameAddress(tronWeb,quoteAccount,account))throw new Error("Wallet changed before purchase broadcast. No purchase was submitted.");
+
+  if(
+   quoteEpoch!==contextEpoch ||
+   !sameAddress(tronWeb,quoteAccount,account)
+  ){
+   throw new Error(
+    "Wallet changed before purchase broadcast. No purchase was submitted."
+   );
+  }
+
   say("Broadcasting PG purchase to Shasta…");
+
   purchaseBroadcast=true;
+
   const sent=await tronWeb.trx.sendRawTransaction(signed);
-  if(!sent||sent.result!==true)throw new Error("Purchase broadcast result is uncertain: "+JSON.stringify(sent));
-  purchaseTxid=sent.txid||sent.txID||signed.txID||extended.txID;
-  if(!purchaseTxid)throw new Error("Purchase was broadcast but no TXID was returned. Do not click again; check wallet Activity.");
-  say("Purchase broadcast. Waiting for Shasta confirmation… TXID: "+purchaseTxid);
+
+  if(!sent||sent.result!==true)
+   throw new Error(
+    "Purchase broadcast result is uncertain: "+JSON.stringify(sent)
+   );
+
+  purchaseTxid=
+   sent.txid ||
+   sent.txID ||
+   signed.txID ||
+   extended.txID;
+
+  if(!purchaseTxid)
+   throw new Error(
+    "Purchase was broadcast but no TXID was returned. Do not click again; check wallet Activity."
+   );
+
+  say(
+   "Purchase broadcast. Waiting for Shasta confirmation… TXID: "+
+   purchaseTxid
+  );
+
   await waitForConfirmation(purchaseTxid,"PG purchase");
-  say("PG purchase confirmed on Shasta. TXID: "+purchaseTxid);
+
+  say(
+   "PG purchase confirmed on Shasta. TXID: "+purchaseTxid
+  );
+
   $("sale-status-badge").textContent="PURCHASE CONFIRMED";
-  clearQuote();$("buy-button").textContent="Get a new quote";
+
+  clearQuote();
+  $("buy-button").textContent="Get a new quote";
+
   await refreshStages();
+
  }catch(e){
   const msg=e&&e.message?e.message:String(e);
+
   if(purchaseBroadcast){
-   say("Purchase may already have reached the network. Do not click again. Check wallet Activity and Shasta TronScan first. "+msg);
-   $("buy-button").textContent="Check transaction first";$("buy-button").disabled=true;
+   say(
+    "Purchase may already have reached the network. Do not click again. Check wallet Activity and Shasta TronScan first. "+
+    msg
+   );
+
+   $("buy-button").textContent="Check transaction first";
+   $("buy-button").disabled=true;
+
   }else{
    say("Purchase not broadcast. "+msg);
-   if(!saleReady||!lastQuote)$("buy-button").disabled=true;else $("buy-button").disabled=false;
+
+   if(!saleReady||!lastQuote)
+    $("buy-button").disabled=true;
+   else
+    $("buy-button").disabled=false;
   }
+
   console.error("PG purchase flow:",e);
- }finally{buyInProgress=false;}
+
+ }finally{
+  buyInProgress=false;
+ }
 }
-$("connect-button").addEventListener("click",()=>connect().catch(e=>{walletSay(e.message||String(e));say(e.message||String(e));}));
+
+/* UI events */
+$("connect-button").addEventListener("click",()=>{
+ connect().catch(e=>{
+  walletSay(e.message||String(e));
+  say(e.message||String(e));
+  $("connect-button").textContent="Connect TronLink";
+ });
+});
+
 $("quote-button").addEventListener("click",getQuote);
 $("buy-button").addEventListener("click",buy);
-$("pg-amount").addEventListener("input",()=>{clearQuote();if(saleReady)say("Amount changed. Get a fresh quote before purchasing.");});
+
+$("pg-amount").addEventListener("input",()=>{
+ clearQuote();
+
+ if(saleReady)
+  say("Amount changed. Get a fresh quote before purchasing.");
+});
+
+/* Listen immediately, including before the first connection. */
 listenWalletEvents();
-if(injected()&&injected().ready)connect().catch(e=>{walletSay(e.message||String(e));say(e.message||String(e));});
+
+/* Detect provider announcements that arrive after page loading. */
+window.addEventListener("load",()=>{
+ listenWalletEvents();
+
+ const tw=injected();
+
+ if(tw&&tw.ready){
+  connect().catch(e=>{
+   walletSay(e.message||String(e));
+   say(e.message||String(e));
+  });
+ }
+});
+
 })();
 </script>
-</body>
-</html>
