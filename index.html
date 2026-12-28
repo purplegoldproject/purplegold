@@ -278,8 +278,22 @@ document.querySelectorAll('#navlinks a').forEach(a=>a.addEventListener('click',(
     if(!tronWeb || !tronWeb.ready) throw new Error('TronLink is not unlocked. Open TronLink, select Shasta, then connect again.');
     const nodeHost=(tronWeb.fullNode && (tronWeb.fullNode.host || tronWeb.fullNode._url)) || '';
     if(!String(nodeHost).toLowerCase().includes('shasta')) throw new Error('Wrong network or Shasta RPC not detected. Select TRON Shasta in TronLink.');
-    account=tronWeb.defaultAddress && tronWeb.defaultAddress.base58;
-    if(!account) throw new Error('No active TronLink account was found.');
+   account = tronWeb.defaultAddress && tronWeb.defaultAddress.base58;
+
+if (!account) {
+  throw new Error('No active TronLink account was found.');
+}
+
+if (typeof tronWeb.setAddress === 'function') {
+  tronWeb.setAddress(account);
+}
+
+if (
+  !tronWeb.defaultAddress ||
+  !tronWeb.defaultAddress.hex
+) {
+  throw new Error('TronLink wallet address could not be initialized correctly.');
+}
     sale=await tronWeb.contract(SALE_ABI,ADDR.sale);
     usdt=await tronWeb.contract(ERC20_ABI,ADDR.usdt);
     const [pg,usd,oracle,treasury,paused]=await Promise.all([
