@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -165,8 +166,8 @@ async function getQuote(){
  }catch(e){lastQuote=null;$("quote-usdt").textContent="—";$("quote-price").textContent="—";$("buy-button").disabled=true;say(e.message||String(e));}
 }
 /*
- Build -> TronLink sign -> broadcast.
- No contract .send() calls are used for state-changing transactions.
+ Build -> extend expiration -> TronLink sign -> broadcast.
+ The extension adds 60 seconds to the default transaction expiration.
 */
 async function buildSignBroadcast(contractAddress,selector,parameters,feeLimit,stepLabel){
  say(stepLabel+": building transaction…");
@@ -175,13 +176,22 @@ async function buildSignBroadcast(contractAddress,selector,parameters,feeLimit,s
   contractAddress,selector,{feeLimit,callValue:0},parameters,issuer
  );
  if(!built||!built.result||built.result.result!==true||!built.transaction)throw new Error(stepLabel+" transaction could not be built: "+JSON.stringify(built&&built.result||built));
+
+ say(stepLabel+": extending transaction expiration…");
+ const extended=await tronWeb.transactionBuilder.extendExpiration(
+  built.transaction,60
+ );
+ if(!extended||!extended.txID)throw new Error(stepLabel+" expiration extension failed.");
+
  say(stepLabel+": waiting for TronLink signature…");
- const signed=await tronWeb.trx.sign(built.transaction);
+ const signed=await tronWeb.trx.sign(extended);
  if(!signed||!Array.isArray(signed.signature)||signed.signature.length===0)throw new Error(stepLabel+" was not signed in TronLink.");
+
  say(stepLabel+": broadcasting to Shasta…");
  const broadcast=await tronWeb.trx.sendRawTransaction(signed);
  if(!broadcast||broadcast.result!==true)throw new Error(stepLabel+" broadcast was not confirmed: "+JSON.stringify(broadcast));
- const txid=broadcast.txid||broadcast.txID||signed.txID||built.transaction.txID;
+
+ const txid=broadcast.txid||broadcast.txID||signed.txID||extended.txID;
  if(!txid)throw new Error(stepLabel+" was broadcast but no transaction ID was returned. Check wallet Activity before retrying.");
  return txid;
 }
@@ -233,22 +243,32 @@ async function buy(){
   say("Refreshing the sale quote…");
   const fresh=await sale.quote(amount.toString()).call(),freshTotal=bn(pick(fresh,"totalUSDT",0));
   if(freshTotal>quotedTotal)throw new Error("The current quote is higher than the approved amount. Request a new quote.");
-  say("Review the PG purchase transaction in TronLink.");
+
+  say("Building PG purchase transaction…");
   const built=await tronWeb.transactionBuilder.triggerSmartContract(
    ADDR.sale,"buy(uint256,uint256)",{feeLimit:400000000,callValue:0},
    [{type:"uint256",value:amount.toString()},{type:"uint256",value:quotedTotal.toString()}],
    tronWeb.defaultAddress.hex
   );
   if(!built||!built.result||built.result.result!==true||!built.transaction)throw new Error("Purchase transaction could not be built: "+JSON.stringify(built&&built.result||built));
+
+  say("Extending PG purchase transaction expiration…");
+  const extended=await tronWeb.transactionBuilder.extendExpiration(
+   built.transaction,60
+  );
+  if(!extended||!extended.txID)throw new Error("Purchase transaction expiration extension failed.");
+
   say("Waiting for TronLink signature for PG purchase…");
-  const signed=await tronWeb.trx.sign(built.transaction);
+  const signed=await tronWeb.trx.sign(extended);
   if(!signed||!Array.isArray(signed.signature)||signed.signature.length===0)throw new Error("Purchase was not signed. No purchase broadcast was made.");
+
   say("Broadcasting PG purchase to Shasta…");
   purchaseBroadcast=true;
   const sent=await tronWeb.trx.sendRawTransaction(signed);
   if(!sent||sent.result!==true)throw new Error("Purchase broadcast result is uncertain: "+JSON.stringify(sent));
-  purchaseTxid=sent.txid||sent.txID||signed.txID||built.transaction.txID;
+  purchaseTxid=sent.txid||sent.txID||signed.txID||extended.txID;
   if(!purchaseTxid)throw new Error("Purchase was broadcast but no TXID was returned. Do not click again; check wallet Activity.");
+
   say("Purchase broadcast. Waiting for Shasta confirmation… TXID: "+purchaseTxid);
   await waitForConfirmation(purchaseTxid,"PG purchase");
   say("PG purchase confirmed on Shasta. TXID: "+purchaseTxid);
