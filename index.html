@@ -52,6 +52,19 @@ document.getElementById('year').textContent=new Date().getFullYear();
 document.querySelectorAll('#navlinks a').forEach(a=>a.addEventListener('click',()=>document.getElementById('navlinks').classList.remove('open')));
 </script>
 <script>
+/* Shared exact integer formatter for the oracle and sale displays. */
+function formatUnits(value,decimals,maxFractionDigits=decimals){
+ let n=BigInt(value.toString()),negative=n<0n;
+ if(negative)n=-n;
+ const scale=10n**BigInt(decimals);
+ const whole=(n/scale).toString();
+ let fraction=(n%scale).toString().padStart(decimals,"0").slice(0,maxFractionDigits);
+ fraction=fraction.replace(/0+$/,"");
+ const grouped=whole.replace(/\B(?=(\d{3})+(?!\d))/g,",");
+ return (negative?"-":"")+grouped+(fraction?"."+fraction:"");
+}
+</script>
+<script>
 /* Purple Gold Oracle display — Shasta Testnet only. */
 (async function(){
  const oracleAddress="TWkd2UFR6GXwtUEB7iLboZuoUfi5adQZdo",ownerAddress="TJjTGSQccfTyeNwQNxuQq72qpGmiHLfTsM";
@@ -137,17 +150,6 @@ const attachedProviders=new WeakSet();
 const say=m=>{$("sale-message").textContent=m;};
 const walletSay=m=>{$("wallet-status").textContent=m;};
 const bn=v=>BigInt(v.toString());
-
-function formatUnits(value,decimals,maxFractionDigits=decimals){
- let n=bn(value),negative=n<0n;
- if(negative)n=-n;
- const scale=10n**BigInt(decimals);
- const whole=(n/scale).toString();
- let fraction=(n%scale).toString().padStart(decimals,"0").slice(0,maxFractionDigits);
- fraction=fraction.replace(/0+$/,"");
- const grouped=whole.replace(/\B(?=(\d{3})+(?!\d))/g,",");
- return (negative?"-":"")+grouped+(fraction?"."+fraction:"");
-}
 
 function pick(v,key,index){
  if(v&&v[key]!==undefined)return v[key];
