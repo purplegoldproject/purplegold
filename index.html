@@ -87,7 +87,7 @@ function formatUnits(value,decimals,maxFractionDigits=decimals){
    const gold=await read("goldPricePerGramE6()"),pg=await read("getPGPriceE6()"),updated=await read("lastUpdated()");
    const t=Number(updated);
    if(gold<=0n||pg<=0n)throw new Error("Invalid oracle values");
-   goldEl.textContent="$"+formatUnits(gold,6,4);pgEl.textContent="$"+formatUnits(pg,6,6);
+   goldEl.textContent="$"+(Number(gold)/1e6).toFixed(4);pgEl.textContent="$"+(Number(pg)/1e6).toFixed(6);
    updatedEl.textContent=t>0?new Date(t*1000).toISOString().replace("T"," ").replace(".000Z"," UTC"):"Not updated yet";
    hasGood=true;status.textContent="Connected · Oracle data received · Checks every 5 minutes";
   }catch(e){console.error("PG Oracle read error:",e);status.textContent=hasGood?"Refresh failed · Showing last successful price":"Price feed unavailable · "+(e.message||String(e));}
