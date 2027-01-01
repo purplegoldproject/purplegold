@@ -653,20 +653,19 @@ async function refreshStages(){
 
  const localSale=sale;
  const epoch=contextEpoch;
+const items=[];
 
- const items=await Promise.all([0,1,2,3].map(async i=>{
-  const [cap,sold,discount]=await Promise.all([
-   localSale.stageCaps(i).call(),
-   localSale.stageSold(i).call(),
-   localSale.stageDiscounts(i).call()
-  ]);
+for(let i=0;i<4;i++){
+  const cap=await localSale.stageCaps(i).call();
+  const sold=await localSale.stageSold(i).call();
+  const discount=await localSale.stageDiscounts(i).call();
 
-  return{
+  items.push({
    cap:bn(cap),
    sold:bn(sold),
    discount:Number(discount)
-  };
- }));
+  });
+}
 
  ensureContext();
 
