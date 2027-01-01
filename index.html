@@ -571,13 +571,11 @@ async function connect(providerChoice=null,walletName=""){
   const saleCandidate=await tronWeb.contract(SALE_ABI,ADDR.sale);
   const usdtCandidate=await tronWeb.contract(ERC20_ABI,ADDR.usdt);
 
-  const [pg,usd,oracle,treasury,paused]=await Promise.all([
-   saleCandidate.pgToken().call(),
-   saleCandidate.usdtToken().call(),
-   saleCandidate.oracle().call(),
-   saleCandidate.treasury().call(),
-   saleCandidate.paused().call()
-  ]);
+const pg=await saleCandidate.pgToken().call();
+const usd=await saleCandidate.usdtToken().call();
+const oracle=await saleCandidate.oracle().call();
+const treasury=await saleCandidate.treasury().call();
+const paused=await saleCandidate.paused().call();
 
   if(epoch!==contextEpoch)
    throw new Error("Wallet context changed while connecting. Reconnect.");
