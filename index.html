@@ -74,7 +74,10 @@ function formatUnits(value,decimals,maxFractionDigits=decimals){
  async function read(selector){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try{
-   const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({owner_address:ownerAddress,contract_address:oracleAddress,function_selector:selector,parameter:"",visible:true}),signal:controller.signal});
+   const response=await fetch(api,{method:"POST",headers:{
+ "Content-Type":"application/json",
+ "TRON-PRO-API-KEY":"ef865846-542c-4739-bdeb-2f41947429db"
+},body:JSON.stringify({owner_address:ownerAddress,contract_address:oracleAddress,function_selector:selector,parameter:"",visible:true}),signal:controller.signal});
    if(!response.ok)throw new Error("HTTP "+response.status);
    const data=await response.json();
    if(data.result?.result!==true||!data.constant_result?.[0])throw new Error(data.result?.message||"Oracle returned no data");
