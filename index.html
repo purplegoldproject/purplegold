@@ -1178,18 +1178,6 @@ scanWalletProviders();
 listenWalletEvents();
 
 /* Detect provider announcements that arrive after page loading. */
-window.addEventListener("load",()=>{
- listenWalletEvents();
-
- const tw=injected();
-
- if(tw&&tw.ready){
-  connect().catch(e=>{
-   walletSay(e.message||String(e));
-   say(e.message||String(e));
-  });
- }
-});
 
 })();
 </script>
